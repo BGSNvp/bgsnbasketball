@@ -14,14 +14,13 @@
   .bug { position: absolute; left: 60px; bottom: var(--bug-b, 96px); box-shadow: 0 4px 18px rgba(0,0,0,0.65); transition: opacity 0.4s;
     transform: translate(var(--bx, 0px), var(--by, 0px)) scale(var(--bs, 1)); transform-origin: left bottom; }
   .bug.hidden { opacity: 0; }
-  /* Thin chrome frame around the whole board, with a few soft glints on it */
+  /* Thin chrome frame around the whole board (calm, even chrome), with a few soft glints on it */
   .bug { border: 3px solid transparent;
     background: linear-gradient(#000, #000) padding-box,
-      linear-gradient(115deg, #6f747c 0%, #e9edf1 9%, #8c9199 17%, #c9ced4 30%, #5f646c 41%, #f4f6f8 52%, #8a8f97 61%,
-        #d6dade 74%, #666b73 84%, #eef1f4 93%, #7a7f87 100%) border-box; }
+      linear-gradient(115deg, #8f949b 0%, #cdd1d6 22%, #a3a8af 45%, #d2d6da 68%, #979ca3 100%) border-box; }
   .bug::after { content: ''; position: absolute; inset: -3px; padding: 3px; pointer-events: none; z-index: 2;
     background: radial-gradient(18px 6px at 12% 0, #fff, transparent 70%), radial-gradient(26px 6px at 47% 100%, #fff, transparent 70%),
-      radial-gradient(16px 6px at 71% 0, #fff, transparent 70%), radial-gradient(6px 18px at 100% 28%, #fff, transparent 70%),
+      radial-gradient(6px 18px at 100% 28%, #fff, transparent 70%),
       radial-gradient(6px 14px at 0 66%, #fff, transparent 70%), radial-gradient(20px 6px at 90% 100%, #fff, transparent 70%);
     -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
     mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }

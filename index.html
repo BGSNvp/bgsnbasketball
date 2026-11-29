@@ -32,6 +32,7 @@
   button.big { font-size: 19px; padding: 5px 14px; }
   button.go { background: #0b6b3a; border-color: #2bff95; }
   button.stop { background: #7a1010; border-color: var(--red); }
+  button:disabled { opacity: 0.35; }
   button.sel { background: var(--gold); color: #1a1405; border-color: #fff; }
   .num { font-family: 'Orbitron', sans-serif; font-size: 26px; min-width: 50px; text-align: center; }
   .clock { font-family: 'Orbitron', sans-serif; font-size: 40px; text-align: center; letter-spacing: 2px; min-width: 190px; line-height: 1; }
@@ -420,6 +421,8 @@
     document.querySelectorAll('[data-period]').forEach(b => b.classList.toggle('sel', b.dataset.period === d.period));
     document.querySelectorAll('[data-poss]').forEach(b => b.classList.toggle('sel', b.dataset.poss === d.poss));
     document.querySelectorAll('[data-layout]').forEach(b => b.classList.toggle('sel', b.dataset.layout === (d.layout === 'bar' ? 'bar' : 'corner')));
+    // Bar stays centered, so left/right Move would only shift Corner unseen
+    document.querySelectorAll('[data-bugmove^="X:"]').forEach(b => b.disabled = d.layout === 'bar');
     document.querySelectorAll('[data-pby]').forEach(b => b.classList.toggle('sel', (b.dataset.pby === 'on') === (d.presentedBy !== false)));
     document.querySelectorAll('[data-cmode]').forEach(b => b.classList.toggle('sel', b.dataset.cmode === d.clockMode));
     renderCam();

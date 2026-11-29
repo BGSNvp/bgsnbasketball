@@ -97,15 +97,18 @@
   .sponsor.noPby small { display: none; }
 
   /* ─── Bar layout: one floating row above the tickers (away | clock | home, mirrored | sponsor) ─── */
-  .bug.bar { left: 60px; right: 60px; display: flex; transform: translate(var(--bx, 0px), var(--by, 0px)); }
-  .bug.bar.nosp { right: auto; }
+  /* Bar stays centered on screen: Move only nudges it up/down, and Corner's left/right offset doesn't apply */
+  .bug.bar { left: 60px; right: 60px; display: flex; transform: translateY(var(--by, 0px)); }
+  .bug.bar.nosp { left: 50%; right: auto; transform: translate(-50%, var(--by, 0px)); }
   .bar .main { display: flex; flex: none; }
   .bar .rows { display: contents; }
   .bar .away { order: 1; } .bar .clockbox { order: 2; } .bar .home { order: 3; }
   .bar .home { flex-direction: row-reverse; background-position: right;
     background-image: linear-gradient(270deg, var(--c) 0, var(--c) 60px, #141414 100%); }
+  /* Home side is a mirror image: logo on the right, flipped, and its left/right nudges are mirrored too */
   .bar .home .logo { left: auto; right: 0; }
-  .bar .home .name { left: auto; right: 76px; flex-direction: row-reverse; }
+  .bar .home .logo img { transform: translate(calc(-1 * var(--x, 0px)), var(--y, 0px)) scale(var(--z, 1)) scaleX(calc(-1 * var(--f, 1))); }
+  .bar .home .name { left: auto; right: 76px; flex-direction: row-reverse; transform: translate(calc(-1 * var(--nx, 0px)), var(--ny, 0px)); }
   .bar .home .poss { margin: 0 10px 0 0; border-right: 0; border-left: 12px solid var(--gold); }
   .bar .home .info { align-items: flex-end; padding: 0 4px 0 10px; }
   .bar .clockbox { flex-direction: row; height: 58px; padding: 0 18px; gap: 16px; border-right: 2px solid #2a2a2a; }

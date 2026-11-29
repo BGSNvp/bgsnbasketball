@@ -44,6 +44,8 @@
   .name { position: absolute; left: 76px; top: 0; bottom: 0; display: flex; align-items: center;
     font: 700 34px 'Oswald', sans-serif; letter-spacing: 1px; text-transform: uppercase; white-space: nowrap;
     text-shadow: 0 1px 3px rgba(0,0,0,0.6); transform: translate(var(--nx, 0px), var(--ny, 0px)); z-index: 1; }
+  /* Oswald caps sit low in their line box; lift the name text to the row's center */
+  #homeName, #awayName { position: relative; top: -0.05em; }
   .rank { color: var(--gold); font-size: 0.6em; margin-right: 2px; }
   .poss { width: 0; height: 0; margin-left: 10px; flex: none; border-top: 9px solid transparent; border-bottom: 9px solid transparent;
     border-right: 12px solid var(--gold); visibility: hidden; }
@@ -72,12 +74,10 @@
   #clockVid { position: fixed; display: none; object-fit: contain; background: #000; z-index: 5; }
   .period { position: relative; top: -3px; font: 700 36px 'Oswald', sans-serif; line-height: 1.1; color: var(--gold); letter-spacing: 2px; white-space: nowrap; }
 
-  .sponsor { background: #0b0b0b; border-top: 2px solid var(--gold); padding: 0 12px; height: 36px; box-sizing: border-box;
-    display: flex; align-items: center; font: 700 24px/1 'Oswald', sans-serif;
-    letter-spacing: 3px; text-transform: uppercase; white-space: nowrap; overflow: hidden; width: 0; min-width: 100%; }
+  .sponsor { background: #0b0b0b; border-top: 2px solid var(--gold); padding: 0 12px; height: 46px; box-sizing: border-box;
+    display: flex; align-items: center; font: 900 34px/1 'Roboto Condensed', sans-serif;
+    letter-spacing: 1.5px; text-transform: uppercase; white-space: nowrap; overflow: hidden; width: 0; min-width: 100%; }
   #sponsorInner { display: flex; align-items: center; margin: 0 auto; transition: opacity 0.5s; }
-  /* Each part is centered on its own; the name sits slightly low in its line box, so nudge it up */
-  #sponsorName { position: relative; top: -0.07em; }
   .sponsor small { color: var(--gold); font-size: 0.71em; margin-right: 0.5em; }
   .sponsor.off { display: none; }
   .sponsor.noPby small { display: none; }
@@ -208,7 +208,7 @@
   function fitSponsor() {
     const sp = $('sponsor');
     sp.style.fontSize = '';
-    for (let f = 24; sp.scrollWidth > sp.clientWidth && f > 14; f -= 1) sp.style.fontSize = (f - 1) + 'px';
+    for (let f = 34; sp.scrollWidth > sp.clientWidth && f > 14; f -= 1) sp.style.fontSize = (f - 1) + 'px';
   }
 
   function fitNames() {

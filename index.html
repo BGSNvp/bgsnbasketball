@@ -224,7 +224,7 @@
   import { subscribeCam } from './bb-clockcam.js';
 
   const $ = id => document.getElementById(id);
-  const PERIODS = ['1ST', '2ND', '3RD', '4TH', 'OT', '2OT', 'HALF', 'FINAL'];
+  const PERIODS = ['1ST', '2ND', 'HALF', '3RD', '4TH', 'OT', '2OT', 'FINAL'];
   let d = withDefaults({});
 
   const status = (ok, msg) => { $('status').textContent = msg; $('status').classList.toggle('bad', !ok); };

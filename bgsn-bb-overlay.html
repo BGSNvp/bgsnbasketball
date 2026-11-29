@@ -113,7 +113,8 @@
   .bar .home .info { align-items: flex-end; padding: 0 4px 0 10px; }
   .bar .clockbox { flex-direction: row; height: 58px; padding: 0 18px; gap: 16px; border-right: 2px solid #2a2a2a; }
   .bar .clock { width: 140px; height: 58px; }
-  .bar .period { top: 0; font-size: 32px; }
+  /* Fixed width (fits FINAL) so changing the quarter doesn't resize the bar */
+  .bar .period { top: 0; font-size: 32px; width: 2.7em; text-align: center; }
   .bar .sponsor { flex: 1; width: auto; min-width: 0; height: 58px; border-top: 0; border-left: 2px solid var(--gold); }
 
   /* ─── Two bottom tickers (same look and controls as the football overlay) ─── */

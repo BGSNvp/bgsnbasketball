@@ -17,8 +17,10 @@
   .note { font-weight: 400; font-size: 15px; }
   /* Sized so controls, camera and preview fit one phone screen; the stage hugs the video so drag coordinates match it */
   #stage { position: relative; width: fit-content; max-width: 100%; margin: 0 auto; touch-action: none; user-select: none; -webkit-user-select: none; }
-  #preview { display: block; max-width: 100%; max-height: 32vh; background: #222; border-radius: 6px; }
+  #preview { display: block; max-width: 100%; max-height: 26vh; background: #222; border-radius: 6px; }
   #sel { position: absolute; border: 3px solid #ffd54a; box-shadow: 0 0 0 9999px rgba(0,0,0,0.45); pointer-events: none; }
+  #zoomRow { display: none; align-items: center; } #zoomRow.on { display: flex; } #zoomRow button { flex: 1; padding: 4px 10px; } #zoomRow label { flex: none; }
+  #zoomV { flex: 1; text-align: center; color: #ffd54a; font-size: 22px; }
   #out { display: block; max-width: 100%; max-height: 12vh; margin: 0 auto; background: #222; }
 </style>
 </head>
@@ -27,6 +29,8 @@
 <div class="box">
   <div class="note">Same Wi-Fi as the YoloBox. Press START, then drag a box around the clock digits.</div>
   <div class="ctl"><select id="cam"><option value="">Back camera</option></select><button id="go">START</button></div>
+  <div class="ctl" id="zoomRow"><label>Zoom</label><button id="zOut">−</button><span id="zoomV">1×</span><button id="zIn">+</button></div>
+  <div class="note" id="zoomNote"></div>
 </div>
 <div class="box"><div id="status">Not started</div><div id="path" class="note"></div><div id="scoreSays" class="note"></div></div>
 <div class="box">
@@ -143,14 +147,43 @@ async function listCams() {
   } catch (e) {}
 }
 
+// Camera zoom, when the phone's browser allows it (Chrome on Android usually does). Saved for next time.
+const ZKEY = 'bbClockZoom';
+let zcap = null;
+function showZoom() {
+  const t = cam && cam.getVideoTracks()[0];
+  const c = t && t.getCapabilities ? t.getCapabilities() : {};
+  zcap = c.zoom && c.zoom.max > c.zoom.min ? c.zoom : null;
+  $('zoomRow').classList.toggle('on', !!zcap);
+  $('zoomNote').textContent = cam && !zcap ? "No camera zoom on this phone. Drag a smaller box to zoom in." : '';
+  if (!zcap) return;
+  const saved = Number(localStorage.getItem(ZKEY));
+  setZoom(saved > 0 ? saved : (t.getSettings().zoom || zcap.min));
+}
+async function setZoom(z) {
+  const t = cam && cam.getVideoTracks()[0];
+  if (!t || !zcap) return;
+  z = Math.min(zcap.max, Math.max(zcap.min, Math.round(z * 10) / 10));
+  try { await t.applyConstraints({ advanced: [{ zoom: z }] }); } catch (e) {}
+  const now = t.getSettings().zoom || z;
+  $('zoomV').textContent = (Math.round(now * 10) / 10) + '×';
+  localStorage.setItem(ZKEY, now);
+}
+const zoomStep = () => Math.max(zcap.step || 0.1, 0.5);
+$('zIn').onclick = () => zcap && setZoom((cam.getVideoTracks()[0].getSettings().zoom || zcap.min) + zoomStep());
+$('zOut').onclick = () => zcap && setZoom((cam.getVideoTracks()[0].getSettings().zoom || zcap.min) - zoomStep());
+
 async function start() {
   try {
     say('Opening camera…');
     const id = $('cam').value;
-    cam = await navigator.mediaDevices.getUserMedia({ audio: false, video: Object.assign(
-      { width: { ideal: 1920 }, height: { ideal: 1080 }, frameRate: { ideal: 30 } },
-      id ? { deviceId: { exact: id } } : { facingMode: { ideal: 'environment' } }) });
+    const want = Object.assign({ width: { ideal: 1920 }, height: { ideal: 1080 }, frameRate: { ideal: 30 } },
+      id ? { deviceId: { exact: id } } : { facingMode: { ideal: 'environment' } });
+    // Asking for zoom up front lets the browser allow it; if that fails, open the camera without it
+    try { cam = await navigator.mediaDevices.getUserMedia({ audio: false, video: Object.assign({ zoom: true }, want) }); }
+    catch (e) { cam = await navigator.mediaDevices.getUserMedia({ audio: false, video: want }); }
     v.srcObject = cam;
+    showZoom();
     if (!outStream) outStream = out.captureStream(FPS);
     if (!looping) { looping = true; next(); }
     listCams();
@@ -166,6 +199,7 @@ function stop() {
   clearInterval(statsTimer);
   if (pc) { pc.onconnectionstatechange = null; pc.close(); } pc = null;
   if (cam) cam.getTracks().forEach(t => t.stop()); cam = null;
+  showZoom();
   if (wake) { wake.release().catch(() => {}); wake = null; }
   $('go').textContent = 'START'; $('go').classList.remove('stop'); $('path').textContent = '';
   say('Stopped');

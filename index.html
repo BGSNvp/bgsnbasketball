@@ -180,6 +180,8 @@
     <div class="row"><label>Sponsor</label><input type="text" id="sponsor" maxlength="200" style="flex:1" placeholder="leave empty to hide"></div>
     <div class="note">More than one sponsor? Separate them with | (like "Smith Dental | Joe's Pizza"). They take turns every 15 seconds.</div>
     <div class="row"><label>Presented by</label><button data-pby="on">SHOW</button><button data-pby="off">HIDE</button></div>
+    <div class="row"><label class="lbl">Team names</label><button data-namesize="-2">−</button><span class="val" id="nameSizeV">34</span><button data-namesize="2">+</button><button id="nameSizeReset">Reset</button></div>
+    <div class="note">Text size of both team names (normal is 34). A long name still shrinks to fit its box.</div>
     <div class="row"><button id="toggleShow" class="big">HIDE SCOREBOARD</button></div>
     <div class="note">Scoreboard size and spot. It grows from its bottom-left corner. Single arrows move 10, double arrows move 100.</div>
     <div class="row"><label class="lbl">Size</label><button data-bugscale="-0.05">−</button><span class="val" id="bugScaleV">100%</span><button data-bugscale="0.05">+</button></div>
@@ -378,6 +380,9 @@
   $('sponsor').oninput = () => { clearTimeout(typing); typing = setTimeout(() => put({ sponsor: $('sponsor').value.toUpperCase().trim() }), 600); };
   document.querySelectorAll('[data-pby]').forEach(b => b.onclick = () => put({ presentedBy: b.dataset.pby === 'on' }));
   $('toggleShow').onclick = () => put({ visible: d.visible === false });
+  document.querySelectorAll('[data-namesize]').forEach(b => b.onclick = () =>
+    put({ nameSize: clamp((Number(d.nameSize) || 34) + Number(b.dataset.namesize), 20, 46) }));
+  $('nameSizeReset').onclick = () => put({ nameSize: 34 });
   document.querySelectorAll('[data-bugscale]').forEach(b => b.onclick = () =>
     put({ bugScale: Math.round(clamp((Number(d.bugScale) || 1) + Number(b.dataset.bugscale), 0.5, 2) * 100) / 100 }));
   const BUG_LIM = { X: [-60, 1800], Y: [-1000, 200] };
@@ -416,6 +421,7 @@
     $('startStop').className = 'big';
     document.querySelectorAll('#startStop, [data-startstop]').forEach(sb => { sb.textContent = d.clockRunning ? 'STOP' : 'START'; sb.classList.toggle('stop', !!d.clockRunning); sb.classList.toggle('go', !d.clockRunning); });
     $('toggleShow').textContent = d.visible === false ? 'SHOW SCOREBOARD' : 'HIDE SCOREBOARD';
+    $('nameSizeV').textContent = Number(d.nameSize) || 34;
     $('bugScaleV').textContent = Math.round((Number(d.bugScale) || 1) * 100) + '%';
     $('bugPosV').textContent = (Number(d.bugX) || 0) + ', ' + (Number(d.bugY) || 0);
     renderTickers();

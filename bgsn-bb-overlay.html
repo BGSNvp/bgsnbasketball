@@ -185,6 +185,8 @@
     board.setProperty('--bs', bs >= 0.5 && bs <= 2 ? bs : 1);
     board.setProperty('--bx', (Number(d.bugX) || 0) + 'px');
     board.setProperty('--by', (Number(d.bugY) || 0) + 'px');
+    const ns = Number(d.nameSize);
+    nameFs = ns >= 20 && ns <= 46 ? ns : 34;
     for (const t of ['home', 'away']) {
       setRankText($(t + 'Name'), d[t + 'Name']);
       setScore(t, d[t + 'Score']);
@@ -236,6 +238,7 @@
   // Both team boxes are sized to the longer name so the fouls/BONUS area sits snug after it.
   // Names too long for the widest box shrink together so both rows match.
   const BOX_MIN = 180, BOX_MAX = 324, NAME_LEFT = 76, NAME_PAD = 8;
+  let nameFs = 34;
   // The sponsor bar takes the board's width without widening it; long names shrink to fit
   function fitSponsor() {
     const sp = $('sponsor');
@@ -247,7 +250,7 @@
     const boxes = [$('homeName').parentElement, $('awayName').parentElement];
     const need = () => Math.max(...boxes.map(b =>
       NAME_LEFT + Math.max(0, parseFloat(b.style.getPropertyValue('--nx')) || 0) + b.scrollWidth + NAME_PAD));
-    let fs = 34;
+    let fs = nameFs;
     const apply = () => boxes.forEach(b => b.style.fontSize = fs + 'px');
     apply();
     while (need() > BOX_MAX && fs > 16) { fs -= 1; apply(); }

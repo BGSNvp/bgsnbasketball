@@ -64,23 +64,19 @@
 
   .score { width: 84px; background: #fff; color: #111; display: flex; align-items: center; justify-content: center;
     font: 900 50px 'Roboto Condensed', sans-serif; box-sizing: border-box; padding-top: 2px; } /* 50px: a 3-digit score (188) still fits the 84px box */
-  /* Score change: the new number slides in (up when it rises, down when it drops); points also flash the team color */
+  /* Points scored: the new number slides up into place and the team's row flashes its color (a lowered score just changes) */
   .row { position: relative; overflow: hidden; }
   .score { position: relative; overflow: hidden; }
   .score span { display: block; }
   .score .old { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding-top: 2px; }
   .score.up .new { animation: sInUp 0.45s cubic-bezier(.2,.8,.3,1); }
   .score.up .old { animation: sOutUp 0.45s cubic-bezier(.2,.8,.3,1) forwards; }
-  .score.dn .new { animation: sInDn 0.45s cubic-bezier(.2,.8,.3,1); }
-  .score.dn .old { animation: sOutDn 0.45s cubic-bezier(.2,.8,.3,1) forwards; }
   @keyframes sInUp { from { transform: translateY(100%); } }
   @keyframes sOutUp { to { transform: translateY(-100%); } }
-  @keyframes sInDn { from { transform: translateY(-100%); } }
-  @keyframes sOutDn { to { transform: translateY(100%); } }
-  .score.flash { animation: scoreFlash 1.2s ease-out; }
+  .score.up { animation: scoreFlash 1.2s ease-out; }
   @keyframes scoreFlash { 0%, 30% { background: var(--c); color: #fff; } }
   .row::after { content: ''; position: absolute; top: 0; bottom: 0; left: 0; width: 40%; pointer-events: none; opacity: 0;
-    background: linear-gradient(90deg, transparent, var(--c) 35%, rgba(255,255,255,0.75) 50%, var(--c) 65%, transparent); mix-blend-mode: screen; }
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.18) 35%, rgba(255,255,255,0.55) 50%, rgba(255,255,255,0.18) 65%, transparent); }
   .row.flash::after { animation: rowSweep 0.9s ease-out; }
   @keyframes rowSweep { from { opacity: 1; transform: translateX(-100%); } to { opacity: 1; transform: translateX(260%); } }
 
@@ -226,17 +222,15 @@
     const prev = el.dataset.v;
     if (prev === v) return;
     el.dataset.v = v;
+    clearTimeout(el._t);
+    el.classList.remove('up'); row.classList.remove('flash');
     const n = document.createElement('span'); n.className = 'new'; n.textContent = v;
-    if (prev === undefined) { el.replaceChildren(n); return; }
+    if (prev === undefined || !(Number(v) > Number(prev))) { el.replaceChildren(n); return; }
     const o = document.createElement('span'); o.className = 'old'; o.textContent = prev;
     el.replaceChildren(o, n);
-    const up = Number(v) > Number(prev);
-    el.classList.remove('up', 'dn', 'flash'); row.classList.remove('flash');
     void el.offsetWidth;
-    el.classList.add(up ? 'up' : 'dn');
-    if (up) { el.classList.add('flash'); row.classList.add('flash'); }
-    clearTimeout(el._t);
-    el._t = setTimeout(() => { o.remove(); el.classList.remove('up', 'dn', 'flash'); row.classList.remove('flash'); }, 1300);
+    el.classList.add('up'); row.classList.add('flash');
+    el._t = setTimeout(() => { o.remove(); el.classList.remove('up'); row.classList.remove('flash'); }, 1300);
   }
 
   // Both team boxes are sized to the longer name so the fouls/BONUS area sits snug after it.

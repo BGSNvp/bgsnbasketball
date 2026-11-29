@@ -80,6 +80,7 @@
   #sponsorName { position: relative; top: -0.07em; }
   .sponsor small { color: var(--gold); font-size: 0.71em; margin-right: 0.5em; }
   .sponsor.off { display: none; }
+  .sponsor.noPby small { display: none; }
 
   /* ─── Two bottom tickers (same look and controls as the football overlay) ─── */
   .ticker { --tk-h: var(--tk1-h, 38px); position: absolute; bottom: var(--tk1-off, var(--tk2-h, 38px)); left: 0; width: 1920px; height: var(--tk-h);
@@ -193,6 +194,7 @@
     $('possAway').classList.toggle('on', d.poss === 'away');
     $('board').classList.toggle('possOff', !d.poss);
     $('period').textContent = d.period;
+    $('sponsor').classList.toggle('noPby', d.presentedBy === false);
     setSponsors(d.sponsor);
     renderTickers(d);
     fitNames();

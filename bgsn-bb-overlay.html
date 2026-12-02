@@ -25,9 +25,11 @@
     -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
     mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
   .main { display: grid; grid-template-columns: auto 160px; }
-  /* The gap between the team rows shows this chrome, matching the frame around the board */
-  .rows { display: flex; flex-direction: column; gap: 3px;
-    background: linear-gradient(90deg, #80858c 0%, #b9bdc2 18%, #8d9299 36%, #aeb2b7 54%, #82878e 72%, #b4b8bd 88%, #878c93 100%); }
+  /* The gap between the team rows shows this chrome, matching the frame around the board;
+     it is white under the logos and names (--tb = team box width) so the two teams separate clearly */
+  .rows { display: flex; flex-direction: column; gap: 4px;
+    background: linear-gradient(90deg, #fff 0, #fff 60px, rgba(255,255,255,0) var(--tb, 240px)),
+      linear-gradient(90deg, #80858c 0%, #b9bdc2 18%, #8d9299 36%, #aeb2b7 54%, #82878e 72%, #b4b8bd 88%, #878c93 100%); }
   /* Solid team color under the logo + name (--tb = team box width), fading to black over FOULS at the score box */
   .row { display: flex; height: 58px; background: #141414 linear-gradient(90deg, var(--c) 0, var(--c) var(--tb, 60px), #141414 100%) no-repeat;
     background-size: calc(100% - 84px) 100%; }
@@ -287,7 +289,7 @@
     while (need() > BOX_MAX && fs > 16) { fs -= 1; apply(); }
     const w = Math.max(BOX_MIN, Math.min(BOX_MAX, Math.ceil(need())));
     document.querySelectorAll('.teambox').forEach(tb => tb.style.width = w + 'px');
-    document.querySelectorAll('.row').forEach(r => r.style.setProperty('--tb', w + 'px'));
+    document.querySelectorAll('.row, .rows').forEach(r => r.style.setProperty('--tb', w + 'px'));
     // Bar: the shorter name moves over by the width difference, so equal Name X nudges give equal gaps to FOULS
     const wmax = widest();
     boxes.forEach(b => b.style.setProperty('--fill', (wmax - b.scrollWidth) + 'px'));

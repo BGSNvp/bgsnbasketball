@@ -124,6 +124,8 @@
   .bar .clock { width: 140px; height: 58px; }
   /* Fixed width (fits FINAL) so changing the quarter doesn't resize the bar */
   .bar .period { top: 0; font-size: 32px; width: 2.7em; text-align: center; }
+  .bar .sponsor.wrap { white-space: normal; }
+  .bar .sponsor.wrap #sponsorInner { display: block; text-align: center; line-height: 1.05; }
   .bar .sponsor { flex: 1; width: auto; min-width: 0; height: 58px; border-top: 0; border-left: 2px solid var(--gold); }
 
   /* ─── Two bottom tickers (same look and controls as the football overlay) ─── */
@@ -272,8 +274,16 @@
   // The sponsor bar takes the board's width without widening it; long names shrink to fit
   function fitSponsor() {
     const sp = $('sponsor');
-    sp.style.fontSize = '';
+    sp.style.fontSize = ''; sp.classList.remove('wrap');
     for (let f = 34; sp.scrollWidth > sp.clientWidth && f > 14; f -= 1) sp.style.fontSize = (f - 1) + 'px';
+    // Bar: a sponsor too long for one line at 14px wraps onto more lines instead of being cut off
+    if (sp.scrollWidth > sp.clientWidth && $('board').classList.contains('bar')) {
+      sp.classList.add('wrap');
+      for (let f = 22; f >= 8; f -= 1) {
+        sp.style.fontSize = f + 'px';
+        if (sp.scrollWidth <= sp.clientWidth && $('sponsorInner').offsetHeight <= sp.clientHeight - 6) break;
+      }
+    }
   }
 
   function fitNames() {
@@ -287,13 +297,6 @@
     const apply = () => boxes.forEach(b => b.style.fontSize = fs + 'px');
     apply();
     while (need() > BOX_MAX && fs > 16) { fs -= 1; apply(); }
-    layoutNames(boxes, need, widest);
-    // Bar: names shrink only as far as needed to keep the sponsor readable
-    const sp = $('sponsor');
-    while (bar && fs > 16 && !sp.classList.contains('off') && sp.scrollWidth > sp.clientWidth) { fs -= 1; apply(); layoutNames(boxes, need, widest); }
-  }
-
-  function layoutNames(boxes, need, widest) {
     const w = Math.max(BOX_MIN, Math.min(BOX_MAX, Math.ceil(need())));
     document.querySelectorAll('.teambox').forEach(tb => tb.style.width = w + 'px');
     document.querySelectorAll('.row, .rows').forEach(r => r.style.setProperty('--tb', w + 'px'));

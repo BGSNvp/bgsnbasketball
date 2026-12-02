@@ -281,8 +281,9 @@
     while (need() > BOX_MAX && fs > 16) { fs -= 1; apply(); }
     const w = Math.max(BOX_MIN, Math.min(BOX_MAX, Math.ceil(need())));
     document.querySelectorAll('.teambox').forEach(tb => tb.style.width = w + 'px');
-    // Bar: the shorter name moves toward FOULS so both names sit the same distance from it
-    boxes.forEach(b => b.style.setProperty('--fill', Math.max(0, w - Math.ceil(needOf(b))) + 'px'));
+    // Bar: the shorter name moves over by the width difference, so equal Name X nudges give equal gaps to FOULS
+    const widest = Math.max(...boxes.map(b => b.scrollWidth));
+    boxes.forEach(b => b.style.setProperty('--fill', (widest - b.scrollWidth) + 'px'));
     // Fouls/BONUS area hugs the name: both rows get the width of the wider content
     const infos = [...document.querySelectorAll('.info')];
     infos.forEach(i => i.style.width = '');

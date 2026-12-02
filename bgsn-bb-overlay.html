@@ -36,9 +36,10 @@
   .away { --c: var(--away); } .home { --c: var(--home); }
   .teambox { position: relative; width: 324px; overflow: hidden; }
   /* Logo sits above the name so a zoomed logo floats over it; the team box still trims it at the board edge */
-  .logo { position: absolute; left: 0; top: 0; bottom: 0; width: 64px; display: flex; align-items: center; justify-content: center; z-index: 2; }
-  .logo img { max-height: 48px; max-width: 56px; object-fit: contain;
-    transform: translate(var(--x, 0px), var(--y, 0px)) scale(var(--z, 1)) scaleX(var(--f, 1)); }
+  /* Zoom grows from the board's outer edge inward, over the name; Flip mirrors around the logo's own center */
+  .logo { position: absolute; left: 0; top: 0; bottom: 0; width: 64px; padding-left: 4px; box-sizing: border-box; display: flex; align-items: center; justify-content: flex-start; z-index: 2; }
+  .logo img { max-height: 48px; max-width: 56px; object-fit: contain; transform-origin: left center;
+    transform: translate(var(--x, 0px), var(--y, 0px)) scale(var(--z, 1)) translateX(50%) scaleX(var(--f, 1)) translateX(-50%); }
   .logo img[src=''] { display: none; }
 
   .name { position: absolute; left: 76px; top: 0; bottom: 0; display: flex; align-items: center;
@@ -107,8 +108,9 @@
   .bar .home { flex-direction: row-reverse; background-position: right;
     background-image: linear-gradient(270deg, var(--c) 0, var(--c) 60px, #141414 100%); }
   /* Home side is a mirror image: logo on the right, flipped, and its left/right nudges are mirrored too */
-  .bar .home .logo { left: auto; right: 0; }
-  .bar .home .logo img { transform: translate(calc(-1 * var(--x, 0px)), var(--y, 0px)) scale(var(--z, 1)) scaleX(calc(-1 * var(--f, 1))); }
+  .bar .home .logo { left: auto; right: 0; padding: 0 4px 0 0; justify-content: flex-end; }
+  .bar .home .logo img { transform-origin: right center;
+    transform: translate(calc(-1 * var(--x, 0px)), var(--y, 0px)) scale(var(--z, 1)) translateX(-50%) scaleX(calc(-1 * var(--f, 1))) translateX(50%); }
   .bar .home .name { left: auto; right: 76px; flex-direction: row-reverse; transform: translate(calc(-1 * var(--nx, 0px)), var(--ny, 0px)); }
   .bar .home .poss { margin: 0 10px 0 0; border-right: 0; border-left: 12px solid var(--gold); }
   .bar .home .info { align-items: flex-end; padding: 0 4px 0 10px; }

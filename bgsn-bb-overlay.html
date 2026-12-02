@@ -216,7 +216,7 @@
     board.setProperty('--bx', (Number(d.bugX) || 0) + 'px');
     board.setProperty('--by', (Number(d.bugY) || 0) + 'px');
     const ns = Number(d.nameSize);
-    nameFs = ns >= 20 && ns <= 46 ? ns : 34;
+    nameFs = ns >= 16 && ns <= 60 ? ns : 34;
     for (const t of ['home', 'away']) {
       setRankText($(t + 'Name'), d[t + 'Name']);
       setScore(t, d[t + 'Score']);
@@ -266,8 +266,8 @@
   }
 
   // Both team boxes are sized to the longer name so the fouls/BONUS area sits snug after it.
-  // Names too long for the widest box shrink together so both rows match.
-  const BOX_MIN = 180, BOX_MAX = 324, NAME_LEFT = 76, NAME_PAD = 8;
+  // The board widens for bigger names; only names too long for BOX_MAX shrink, together, so both rows match.
+  const BOX_MIN = 180, BOX_MAX = 560, NAME_LEFT = 76, NAME_PAD = 8;
   let nameFs = 34;
   // The sponsor bar takes the board's width without widening it; long names shrink to fit
   function fitSponsor() {
@@ -287,6 +287,13 @@
     const apply = () => boxes.forEach(b => b.style.fontSize = fs + 'px');
     apply();
     while (need() > BOX_MAX && fs > 16) { fs -= 1; apply(); }
+    layoutNames(boxes, need, widest);
+    // Bar: names shrink only as far as needed to keep the sponsor readable
+    const sp = $('sponsor');
+    while (bar && fs > 16 && !sp.classList.contains('off') && sp.scrollWidth > sp.clientWidth) { fs -= 1; apply(); layoutNames(boxes, need, widest); }
+  }
+
+  function layoutNames(boxes, need, widest) {
     const w = Math.max(BOX_MIN, Math.min(BOX_MAX, Math.ceil(need())));
     document.querySelectorAll('.teambox').forEach(tb => tb.style.width = w + 'px');
     document.querySelectorAll('.row, .rows').forEach(r => r.style.setProperty('--tb', w + 'px'));

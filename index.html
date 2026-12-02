@@ -449,7 +449,7 @@
   document.querySelectorAll('[data-pby]').forEach(b => b.onclick = () => put({ presentedBy: b.dataset.pby === 'on' }));
   $('toggleShow').onclick = () => put({ visible: d.visible === false });
   document.querySelectorAll('[data-namesize]').forEach(b => b.onclick = () =>
-    put({ nameSize: clamp((Number(d.nameSize) || 34) + Number(b.dataset.namesize), 20, 46) }));
+    put({ nameSize: clamp((Number(d.nameSize) || 34) + Number(b.dataset.namesize), 16, 60) }));
   $('nameSizeReset').onclick = () => put({ nameSize: 34 });
   document.querySelectorAll('[data-bugscale]').forEach(b => b.onclick = () =>
     put({ bugScale: Math.round(clamp((Number(d.bugScale) || 1) + Number(b.dataset.bugscale), 0.5, 2) * 100) / 100 }));

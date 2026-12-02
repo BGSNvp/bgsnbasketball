@@ -111,7 +111,8 @@
   .bar .home .logo { left: auto; right: 0; padding: 0 4px 0 0; justify-content: flex-end; }
   .bar .home .logo img { transform-origin: right center;
     transform: translate(calc(-1 * var(--x, 0px)), var(--y, 0px)) scale(var(--z, 1)) translateX(-50%) scaleX(calc(-1 * var(--f, 1))) translateX(50%); }
-  .bar .home .name { left: auto; right: 76px; flex-direction: row-reverse; transform: translate(calc(-1 * var(--nx, 0px)), var(--ny, 0px)); }
+  .bar .name { transform: translate(calc(var(--nx, 0px) + var(--fill, 0px)), var(--ny, 0px)); }
+  .bar .home .name { left: auto; right: 76px; flex-direction: row-reverse; transform: translate(calc(-1 * (var(--nx, 0px) + var(--fill, 0px))), var(--ny, 0px)); }
   .bar .home .poss { margin: 0 10px 0 0; border-right: 0; border-left: 12px solid var(--gold); }
   .bar .home .info { align-items: flex-end; padding: 0 4px 0 10px; }
   .bar .clockbox { flex-direction: row; height: 58px; padding: 0 18px; gap: 16px; border-right: 2px solid #2a2a2a; }
@@ -272,14 +273,16 @@
 
   function fitNames() {
     const boxes = [$('homeName').parentElement, $('awayName').parentElement];
-    const need = () => Math.max(...boxes.map(b =>
-      NAME_LEFT + Math.max(0, parseFloat(b.style.getPropertyValue('--nx')) || 0) + b.scrollWidth + NAME_PAD));
+    const needOf = b => NAME_LEFT + Math.max(0, parseFloat(b.style.getPropertyValue('--nx')) || 0) + b.scrollWidth + NAME_PAD;
+    const need = () => Math.max(...boxes.map(needOf));
     let fs = nameFs;
     const apply = () => boxes.forEach(b => b.style.fontSize = fs + 'px');
     apply();
     while (need() > BOX_MAX && fs > 16) { fs -= 1; apply(); }
     const w = Math.max(BOX_MIN, Math.min(BOX_MAX, Math.ceil(need())));
     document.querySelectorAll('.teambox').forEach(tb => tb.style.width = w + 'px');
+    // Bar: the shorter name moves toward FOULS so both names sit the same distance from it
+    boxes.forEach(b => b.style.setProperty('--fill', Math.max(0, w - Math.ceil(needOf(b))) + 'px'));
     // Fouls/BONUS area hugs the name: both rows get the width of the wider content
     const infos = [...document.querySelectorAll('.info')];
     infos.forEach(i => i.style.width = '');

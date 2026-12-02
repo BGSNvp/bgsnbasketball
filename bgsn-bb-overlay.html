@@ -30,8 +30,9 @@
   .rows { display: flex; flex-direction: column; gap: 4px;
     background: linear-gradient(90deg, #fff 0, #fff 60px, rgba(255,255,255,0) var(--tb, 240px)),
       linear-gradient(90deg, #80858c 0%, #b9bdc2 18%, #8d9299 36%, #aeb2b7 54%, #82878e 72%, #b4b8bd 88%, #878c93 100%); }
-  /* Solid team color under the logo + name (--tb = team box width), fading to black over FOULS at the score box */
-  .row { display: flex; height: 58px; background: #141414 linear-gradient(90deg, var(--c) 0, var(--c) var(--tb, 60px), #141414 100%) no-repeat;
+  /* Solid team color under the logo + name (--tb = team box width), feathered to black (eased) just after FOULS starts */
+  .row { display: flex; height: 58px; background-color: #141414; background-repeat: no-repeat;
+    background-image: linear-gradient(90deg, rgba(20,20,20,0) calc(var(--tb, 60px) - 15px), rgba(20,20,20,0.06) calc(var(--tb, 60px) - 9.75px), rgba(20,20,20,0.2) calc(var(--tb, 60px) - 4.5px), rgba(20,20,20,0.5) calc(var(--tb, 60px) + 2.5px), rgba(20,20,20,0.8) calc(var(--tb, 60px) + 9.5px), rgba(20,20,20,0.94) calc(var(--tb, 60px) + 14.75px), rgba(20,20,20,1) calc(var(--tb, 60px) + 20px)), linear-gradient(var(--c), var(--c));
     background-size: calc(100% - 84px) 100%; }
 
   /* Logo + team name share one box; each can be moved inside it */
@@ -109,7 +110,7 @@
   .bar .rows { display: contents; }
   .bar .away { order: 1; } .bar .clockbox { order: 2; } .bar .home { order: 3; }
   .bar .home { flex-direction: row-reverse; background-position: right;
-    background-image: linear-gradient(270deg, var(--c) 0, var(--c) var(--tb, 60px), #141414 100%); }
+    background-image: linear-gradient(270deg, rgba(20,20,20,0) calc(var(--tb, 60px) - 15px), rgba(20,20,20,0.06) calc(var(--tb, 60px) - 9.75px), rgba(20,20,20,0.2) calc(var(--tb, 60px) - 4.5px), rgba(20,20,20,0.5) calc(var(--tb, 60px) + 2.5px), rgba(20,20,20,0.8) calc(var(--tb, 60px) + 9.5px), rgba(20,20,20,0.94) calc(var(--tb, 60px) + 14.75px), rgba(20,20,20,1) calc(var(--tb, 60px) + 20px)), linear-gradient(var(--c), var(--c)); }
   /* Home side is a mirror image: logo on the right, flipped, and its left/right nudges are mirrored too */
   .bar .home .logo { left: auto; right: 0; padding: 0 4px 0 0; justify-content: flex-end; }
   .bar .home .logo img { transform-origin: right center;

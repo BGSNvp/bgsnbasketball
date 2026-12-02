@@ -35,7 +35,8 @@
   /* Logo + team name share one box; each can be moved inside it */
   .away { --c: var(--away); } .home { --c: var(--home); }
   .teambox { position: relative; width: 324px; overflow: hidden; }
-  .logo { position: absolute; left: 0; top: 0; bottom: 0; width: 64px; display: flex; align-items: center; justify-content: center; }
+  /* Logo sits above the name so a zoomed logo floats over it; the team box still trims it at the board edge */
+  .logo { position: absolute; left: 0; top: 0; bottom: 0; width: 64px; display: flex; align-items: center; justify-content: center; z-index: 2; }
   .logo img { max-height: 48px; max-width: 56px; object-fit: contain;
     transform: translate(var(--x, 0px), var(--y, 0px)) scale(var(--z, 1)) scaleX(var(--f, 1)); }
   .logo img[src=''] { display: none; }

@@ -273,7 +273,10 @@
 
   function fitNames() {
     const boxes = [$('homeName').parentElement, $('awayName').parentElement];
-    const needOf = b => NAME_LEFT + Math.max(0, parseFloat(b.style.getPropertyValue('--nx')) || 0) + b.scrollWidth + NAME_PAD;
+    const bar = $('board').classList.contains('bar');
+    const widest = () => Math.max(...boxes.map(b => b.scrollWidth));
+    // In Bar every name is shifted out to the widest name's width (see --fill), so size the box for that
+    const needOf = b => NAME_LEFT + Math.max(0, parseFloat(b.style.getPropertyValue('--nx')) || 0) + (bar ? widest() : b.scrollWidth) + NAME_PAD;
     const need = () => Math.max(...boxes.map(needOf));
     let fs = nameFs;
     const apply = () => boxes.forEach(b => b.style.fontSize = fs + 'px');
@@ -282,8 +285,8 @@
     const w = Math.max(BOX_MIN, Math.min(BOX_MAX, Math.ceil(need())));
     document.querySelectorAll('.teambox').forEach(tb => tb.style.width = w + 'px');
     // Bar: the shorter name moves over by the width difference, so equal Name X nudges give equal gaps to FOULS
-    const widest = Math.max(...boxes.map(b => b.scrollWidth));
-    boxes.forEach(b => b.style.setProperty('--fill', (widest - b.scrollWidth) + 'px'));
+    const wmax = widest();
+    boxes.forEach(b => b.style.setProperty('--fill', (wmax - b.scrollWidth) + 'px'));
     // Fouls/BONUS area hugs the name: both rows get the width of the wider content
     const infos = [...document.querySelectorAll('.info')];
     infos.forEach(i => i.style.width = '');

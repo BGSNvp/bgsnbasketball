@@ -307,7 +307,12 @@
     $('padVal').textContent = padTyped || d[padTeam + 'Score'];
     $('padVal').classList.toggle('old', !padTyped);
   };
-  const padClose = () => { padTeam = null; $('pad').classList.remove('on'); };
+  // While the pad is open, everything behind it is inert so Tab/Space can't press hidden buttons
+  const padOpen = on => {
+    $('pad').classList.toggle('on', on);
+    [...document.body.children].forEach(c => { if (c !== $('pad')) c.inert = on; });
+  };
+  const padClose = () => { padTeam = null; padOpen(false); };
   const padKey = k => {
     if (k === 'del') padTyped = padTyped.slice(0, -1);
     else if (k === 'clr') padTyped = '';
@@ -321,7 +326,7 @@
   document.querySelectorAll('[data-setscore]').forEach(el => el.onclick = () => {
     padTeam = el.dataset.setscore; padTyped = '';
     $('padTitle').textContent = 'SET ' + d[padTeam + 'Name'] + ' SCORE';
-    padShow(); $('pad').classList.add('on');
+    padShow(); padOpen(true);
   });
   document.querySelectorAll('.padkeys button').forEach(b => b.onclick = () => padKey(b.dataset.pad || b.textContent));
   $('padCancel').onclick = padClose;

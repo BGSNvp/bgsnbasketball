@@ -33,13 +33,17 @@ export function formatClock(ms) {
 }
 
 // "#3 TROJANS" or "TROJANS #3" -> gold "3" (no #), rest white. Built with DOM nodes (no innerHTML).
+// Spaces before/after the name are kept around it (the overlay shows them with white-space: pre).
 export function setRankText(el, txt) {
   txt = String(txt || '');
+  const [, lead, core, trail] = txt.match(/^(\s*)([\s\S]*?)(\s*)$/);
   el.textContent = '';
+  const addText = t => { if (t) el.appendChild(document.createTextNode(t)); };
   const addRank = n => { const s = document.createElement('span'); s.className = 'rank'; s.textContent = n; el.appendChild(s); };
-  let m = txt.match(/^#(\d+)\s+(.*)$/);
-  if (m) { addRank(m[1]); el.appendChild(document.createTextNode('\u00a0' + m[2])); return; }
-  m = txt.match(/^(.*\S)\s+#(\d+)$/);
-  if (m) { el.appendChild(document.createTextNode(m[1] + '\u00a0')); addRank(m[2]); return; }
-  el.textContent = txt || '\u00a0';
+  addText(lead);
+  let m = core.match(/^#(\d+)\s+(.*)$/);
+  if (m) { addRank(m[1]); addText('\u00a0' + m[2]); }
+  else if ((m = core.match(/^(.*\S)\s+#(\d+)$/))) { addText(m[1] + '\u00a0'); addRank(m[2]); }
+  else addText(core || (lead || trail ? '' : '\u00a0'));
+  addText(trail);
 }

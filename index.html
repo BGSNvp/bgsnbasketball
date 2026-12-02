@@ -374,7 +374,7 @@
   // ─── Teams ───
   let typing;
   for (const t of ['home', 'away']) {
-    $(t + 'Name').oninput = () => { clearTimeout(typing); typing = setTimeout(() => put({ [t + 'Name']: $(t + 'Name').value.toUpperCase().trim() || t.toUpperCase() }), 600); };
+    $(t + 'Name').oninput = () => { clearTimeout(typing); typing = setTimeout(() => { const v = $(t + 'Name').value.toUpperCase(); put({ [t + 'Name']: v.trim() ? v : t.toUpperCase() }); }, 600); };
     $(t + 'Color').onchange = () => put({ [t + 'Color']: $(t + 'Color').value });
     $(t + 'LogoFile').onchange = e => {
       const file = e.target.files[0]; if (!file) return;

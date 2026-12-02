@@ -81,7 +81,8 @@
   .gclock { display: flex; align-items: center; justify-content: space-between; gap: 2vw; }
   #game .clock { font-size: min(13vw, 8.5vh); min-width: 0; }
   #game .gclock button { height: min(13vw, 8vh); width: 27vw; flex: none; font-size: min(6.5vw, 4.2vh); }
-  #game .gclock #gReset { width: 22vw; font-size: min(5vw, 3.4vh); }
+  #game .gclock #gReset { width: 22vw; font-size: min(5vw, 3.4vh); line-height: 1.05; }
+  @media (min-aspect-ratio: 1/1) { #gReset br { display: none; } }
   .g6 { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; height: min(11vw, 6.5vh); }
   .gper { display: grid; grid-template-columns: repeat(8, 1fr); gap: 3px; height: min(11vw, 6.5vh); }
   #game .gper button { font-size: min(4.2vw, 3vh); letter-spacing: -0.5px; }
@@ -212,7 +213,7 @@
 
 <div id="game">
   <div class="gtop"><h2>GAME VIEW</h2><span class="glayout"><button data-layout="corner">CORNER</button><button data-layout="bar">BAR</button></span><button class="back" id="gameOff">✕ BACK</button></div>
-  <div class="gclock"><button id="gReset">RESET</button><div class="clock" data-clockv>8:00</div><button class="go" data-startstop>START</button></div>
+  <div class="gclock"><button id="gReset">RESET<br> CLOCK</button><div class="clock" data-clockv>8:00</div><button class="go" data-startstop>START</button></div>
   <div class="g6"><button data-adj="-60">−1m</button><button data-adj="-10">−10s</button><button data-adj="-1">−1s</button><button data-adj="1">+1s</button><button data-adj="10">+10s</button><button data-adj="60">+1m</button></div>
   <div class="gper" id="gPeriods"></div>
   <div class="gteams">

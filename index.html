@@ -331,7 +331,7 @@
     if (!padTeam) return;
     if (/^\d$/.test(e.key)) padKey(e.key);
     else if (e.key === 'Backspace') padKey('del');
-    else if (e.key === 'Enter') padOk();
+    else if (e.key === 'Enter') document.activeElement === $('padCancel') ? padClose() : padOk();
     else if (e.key === 'Escape') padClose();
     else return;
     e.preventDefault(); e.stopImmediatePropagation();

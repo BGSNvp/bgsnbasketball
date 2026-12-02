@@ -114,7 +114,9 @@
   .bar .name { transform: translate(calc(var(--nx, 0px) + var(--fill, 0px)), var(--ny, 0px)); }
   .bar .home .name { left: auto; right: 76px; flex-direction: row-reverse; transform: translate(calc(-1 * (var(--nx, 0px) + var(--fill, 0px))), var(--ny, 0px)); }
   .bar .home .poss { margin: 0 10px 0 0; border-right: 0; border-left: 12px solid var(--gold); }
-  .bar .home .info { align-items: flex-end; padding: 0 4px 0 10px; }
+  /* Bar: 20px from the name to FOULS (8px of it is the name's own padding) and 20px from timeouts/FOULS to the score */
+  .bar .away .info { padding: 0 20px 0 12px; }
+  .bar .home .info { align-items: flex-end; padding: 0 12px 0 20px; }
   .bar .clockbox { flex-direction: row; height: 58px; padding: 0 18px; gap: 16px; border-right: 2px solid #2a2a2a; }
   .bar .clock { width: 140px; height: 58px; }
   /* Fixed width (fits FINAL) so changing the quarter doesn't resize the bar */

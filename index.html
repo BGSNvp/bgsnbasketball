@@ -81,9 +81,11 @@
   #game .gtop button { height: auto; padding: 3px 10px; font-size: min(4.6vw, 3vh); }
   .gclock { display: flex; align-items: center; justify-content: space-between; gap: 2vw; }
   #game .clock { font-size: min(13vw, 8.5vh); min-width: 0; }
+  #game .clock.long { font-size: min(10.5vw, 8.5vh); }
   #game .gclock button { height: min(13vw, 8vh); width: 27vw; flex: none; font-size: min(6.5vw, 4.2vh); }
+  #game .gclock [data-startstop] { height: max(min(17vw, 11vh), min(34vw, 22vh, 100vh - 520px)); width: 30vw; font-size: min(9vw, 6vh); }
   #game .gclock #gReset { width: 22vw; font-size: min(5vw, 3.4vh); line-height: 1.05; }
-  @media (min-aspect-ratio: 1/1) { #gReset br { display: none; } }
+  @media (min-aspect-ratio: 1/1) { #gReset br { display: none; } #game .gclock [data-startstop] { height: max(min(13vw, 8vh), min(17vw, 11vh, 100vh - 330px)); } }
   .g6 { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; height: min(11vw, 6.5vh); }
   .gper { display: grid; grid-template-columns: repeat(8, 1fr); gap: 3px; height: min(11vw, 6.5vh); }
   #game .gper button { font-size: min(4.2vw, 3vh); letter-spacing: -0.5px; }
@@ -93,7 +95,10 @@
   .gscore { font-family: 'Orbitron', sans-serif; font-size: min(12vw, 7.5vh); text-align: center; color: var(--gold); line-height: 1.05; }
   .gsbtn { flex: 2.2; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 4px; container-type: size; }
   #game .gsbtn button { font-size: min(42cqh, 44cqw); line-height: 1; padding: 0; }
-  .gstat { flex: 1.3; min-height: 0; display: flex; flex-direction: column; border-left: 5px solid; border-radius: 4px; padding: 1px 4px 3px; }
+  .gstat { flex: 0.75; min-height: 0; display: flex; flex-direction: column; border-left: 5px solid; border-radius: 4px; padding: 1px 4px 3px; }
+  /* short phone: timeout/foul rows keep enough height for their buttons; sideways keeps the original split */
+  @media (max-height: 720px) { .gstat { flex: 1; } }
+  @media (min-aspect-ratio: 1/1) { .gstat { flex: 1.3; } }
   .gstat label { font-size: min(4.2vw, 2.7vh); }
   .gstat > div { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 1.1fr 1fr; gap: 4px; align-items: center; }
   .gstat .num { font-size: min(8vw, 5vh); min-width: 0; }
@@ -291,7 +296,7 @@
   }
   setInterval(() => {
     const ms = clockRemaining(d);
-    document.querySelectorAll('#clock, [data-clockv]').forEach(c => { c.textContent = formatClock(ms); c.classList.toggle('running', !!d.clockRunning); });
+    document.querySelectorAll('#clock, [data-clockv]').forEach(c => { const t = formatClock(ms); c.textContent = t; c.classList.toggle('running', !!d.clockRunning); c.classList.toggle('long', t.length > 4); });
     if (d.clockRunning && ms <= 0) put({ clockRunning: false, clockMs: 0 });
   }, 50);
 

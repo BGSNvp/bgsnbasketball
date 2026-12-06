@@ -169,6 +169,8 @@
     </div>
     <div class="row"><label class="lbl">Team names</label><button data-namesize="-2">−</button><span class="val" id="nameSizeV">34</span><button data-namesize="2">+</button><button id="nameSizeReset">Reset</button></div>
     <div class="note">Text size of both team names (normal is 34). A long name still shrinks to fit its box.</div>
+    <div class="row"><label class="lbl">Center names</label><button data-barcenter="on">ON</button><button data-barcenter="off">OFF</button></div>
+    <div class="note">Bar only. ON puts each name halfway between its logo and FOULS, and Name ◀ ▶ is ignored in Bar. Corner is unchanged.</div>
   </section>
 
   <section class="gold wide">
@@ -447,6 +449,7 @@
   $('sponsor').oninput = () => { clearTimeout(typing); typing = setTimeout(() => put({ sponsor: $('sponsor').value.toUpperCase().trim() }), 600); };
   document.querySelectorAll('[data-layout]').forEach(b => b.onclick = () => put({ layout: b.dataset.layout }));
   document.querySelectorAll('[data-pby]').forEach(b => b.onclick = () => put({ presentedBy: b.dataset.pby === 'on' }));
+  document.querySelectorAll('[data-barcenter]').forEach(b => b.onclick = () => put({ barCenterNames: b.dataset.barcenter === 'on' }));
   $('toggleShow').onclick = () => put({ visible: d.visible === false });
   document.querySelectorAll('[data-namesize]').forEach(b => b.onclick = () =>
     put({ nameSize: clamp((Number(d.nameSize) || 34) + Number(b.dataset.namesize), 16, 60) }));
@@ -487,6 +490,7 @@
     // Bar stays centered, so left/right Move would only shift Corner unseen
     document.querySelectorAll('[data-bugmove^="X:"]').forEach(b => b.disabled = d.layout === 'bar');
     document.querySelectorAll('[data-pby]').forEach(b => b.classList.toggle('sel', (b.dataset.pby === 'on') === (d.presentedBy !== false)));
+    document.querySelectorAll('[data-barcenter]').forEach(b => b.classList.toggle('sel', (b.dataset.barcenter === 'on') === (d.barCenterNames === true)));
     document.querySelectorAll('[data-cmode]').forEach(b => b.classList.toggle('sel', b.dataset.cmode === d.clockMode));
     renderCam();
     $('startStop').className = 'big';

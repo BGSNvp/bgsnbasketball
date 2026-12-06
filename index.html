@@ -412,9 +412,11 @@
     const t = b.dataset.logoreset; put({ [t + 'LogoX']: 0, [t + 'LogoY']: 0, [t + 'LogoZoom']: 1, [t + 'LogoFlip']: false });
   });
   const NAME_LIM = { X: [-76, 200], Y: [-20, 20] };
+  // Bar mirrors the home side, so flip home X there to make ◀ ▶ move the way they point.
+  const screenDir = (t, axis) => (d.layout === 'bar' && t === 'home' && axis === 'X') ? -1 : 1;
   document.querySelectorAll('[data-namemove]').forEach(b => b.onclick = () => {
     const [t, axis, n] = b.dataset.namemove.split(':');
-    put({ [nameKey(d, t, axis)]: clamp(nameOffset(d, t, axis) + Number(n), ...NAME_LIM[axis]) });
+    put({ [nameKey(d, t, axis)]: clamp(nameOffset(d, t, axis) + Number(n) * screenDir(t, axis), ...NAME_LIM[axis]) });
   });
   document.querySelectorAll('[data-namereset]').forEach(b => b.onclick = () => put({ [nameKey(d, b.dataset.namereset, 'X')]: 0, [nameKey(d, b.dataset.namereset, 'Y')]: 0 }));
   document.querySelectorAll('[data-clearlogo]').forEach(b => b.onclick = () => put({ [b.dataset.clearlogo + 'Logo']: '' }));
@@ -501,7 +503,7 @@
     document.querySelectorAll('#startStop, [data-startstop]').forEach(sb => { sb.textContent = d.clockRunning ? 'STOP' : 'START'; sb.classList.toggle('stop', !!d.clockRunning); sb.classList.toggle('go', !d.clockRunning); });
     $('toggleShow').textContent = d.visible === false ? 'SHOW SCOREBOARD' : 'HIDE SCOREBOARD';
     $('nameSizeV').textContent = Number(d.nameSize) || 34;
-    for (const t of ['away', 'home']) $(t + 'NamePos').textContent = (d.layout === 'bar' ? 'Bar' : 'Corner') + ' X ' + nameOffset(d, t, 'X') + ' · Y ' + nameOffset(d, t, 'Y');
+    for (const t of ['away', 'home']) $(t + 'NamePos').textContent = (d.layout === 'bar' ? 'Bar' : 'Corner') + ' X ' + (nameOffset(d, t, 'X') * screenDir(t, 'X') || 0) + ' · Y ' + nameOffset(d, t, 'Y');
     $('bugScaleV').textContent = Math.round((Number(d.bugScale) || 1) * 100) + '%';
     $('bugPosV').textContent = (Number(d.bugX) || 0) + ', ' + (Number(d.bugY) || 0);
     renderTickers();

@@ -128,6 +128,10 @@
   .bar .sponsor.wrap { white-space: normal; }
   .bar .sponsor.wrap #sponsorInner { display: block; text-align: center; line-height: 1.05; }
   .bar .sponsor { flex: 1; width: auto; min-width: 0; height: 58px; border-top: 0; border-left: 2px solid var(--gold); }
+  /* Bar "Sponsor on top": a slim gold-edged tab centered over the board, from the away score to the home score */
+  .bug.bar.sptop { left: 50%; right: auto; transform: translate(-50%, var(--by, 0px)); }
+  .bar.sptop .sponsor { position: absolute; bottom: calc(100% + 3px); left: var(--spl, 0px); width: var(--spw, 450px); min-width: 0; flex: none;
+    height: 36px; border: 0; border-top: 3px solid var(--gold); border-radius: 10px 10px 0 0; box-shadow: 0 -3px 12px rgba(0,0,0,0.5); }
 
   /* ─── Two bottom tickers (same look and controls as the football overlay) ─── */
   .ticker { --tk-h: var(--tk1-h, 38px); position: absolute; bottom: var(--tk1-off, var(--tk2-h, 38px)); left: 0; width: 1920px; height: var(--tk-h);
@@ -189,9 +193,9 @@
 <div class="ticker ticker-lower" id="ticker2Bar"><div class="ticker-label"><span id="ticker2DateTime"></span></div><div class="ticker-content"><div class="ticker-scroll" id="ticker2Scroll"></div></div></div>
 
 <script type="module">
-  import { subscribe } from './bb-store.js?v=71';
-  import { withDefaults, clockRemaining, formatClock, setRankText, nameOffset } from './bb-common.js?v=71';
-  import { createReceiver } from './bb-clockcam.js?v=71';
+  import { subscribe } from './bb-store.js?v=73';
+  import { withDefaults, clockRemaining, formatClock, setRankText, nameOffset } from './bb-common.js?v=73';
+  import { createReceiver } from './bb-clockcam.js?v=73';
 
   const $ = id => document.getElementById(id);
   let data = withDefaults({});
@@ -214,6 +218,7 @@
     document.documentElement.style.setProperty('--away', d.awayColor);
     $('board').classList.toggle('hidden', d.visible === false);
     $('board').classList.toggle('bar', d.layout === 'bar');
+    $('board').classList.toggle('sptop', d.barSponsorTop === true);
     const bs = Number(d.bugScale), board = $('board').style;
     board.setProperty('--bs', bs >= 0.5 && bs <= 2 ? bs : 1);
     board.setProperty('--bx', (Number(d.bugX) || 0) + 'px');
@@ -324,6 +329,12 @@
     infos.forEach(i => i.style.width = '');
     const iw = Math.max(...infos.map(i => i.offsetWidth));
     infos.forEach(i => i.style.width = iw + 'px');
+    if (bar && $('board').classList.contains('sptop')) {
+      const br = $('board').getBoundingClientRect(), k = br.width / $('board').offsetWidth || 1;
+      const a = $('awayScore').getBoundingClientRect(), h = $('homeScore').getBoundingClientRect();
+      $('board').style.setProperty('--spl', ((a.left - br.left) / k - 3) + 'px');
+      $('board').style.setProperty('--spw', ((h.right - a.left) / k) + 'px');
+    }
     fitSponsor();
   }
 

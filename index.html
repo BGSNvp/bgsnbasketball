@@ -176,6 +176,8 @@
     <div class="note">Text size of both team names (normal is 34). A long name still shrinks to fit its box.</div>
     <div class="row"><label class="lbl">Center names</label><button data-barcenter="on">ON</button><button data-barcenter="off">OFF</button></div>
     <div class="note">Bar only. ON puts each name halfway between its logo and FOULS. Name arrows nudge from there. Corner is unchanged.</div>
+    <div class="row"><label class="lbl">Sponsor on top</label><button data-barsptop="on">ON</button><button data-barsptop="off">OFF</button></div>
+    <div class="note">Bar only. ON moves the sponsor to a tab on top of the board, from score to score. Corner is unchanged.</div>
   </section>
 
   <section class="gold wide">
@@ -247,9 +249,9 @@
 </div></div>
 
 <script type="module">
-  import { subscribe, save, configured } from './bb-store.js?v=71';
-  import { withDefaults, clockRemaining, formatClock, nameKey, nameOffset } from './bb-common.js?v=71';
-  import { subscribeCam } from './bb-clockcam.js?v=71';
+  import { subscribe, save, configured } from './bb-store.js?v=73';
+  import { withDefaults, clockRemaining, formatClock, nameKey, nameOffset } from './bb-common.js?v=73';
+  import { subscribeCam } from './bb-clockcam.js?v=73';
 
   const $ = id => document.getElementById(id);
   const PERIODS = ['1ST', '2ND', 'HALF', '3RD', '4TH', 'OT', '2OT', 'FINAL'];
@@ -456,6 +458,7 @@
   document.querySelectorAll('[data-layout]').forEach(b => b.onclick = () => put({ layout: b.dataset.layout }));
   document.querySelectorAll('[data-pby]').forEach(b => b.onclick = () => put({ presentedBy: b.dataset.pby === 'on' }));
   document.querySelectorAll('[data-barcenter]').forEach(b => b.onclick = () => put({ barCenterNames: b.dataset.barcenter === 'on' }));
+  document.querySelectorAll('[data-barsptop]').forEach(b => b.onclick = () => put({ barSponsorTop: b.dataset.barsptop === 'on' }));
   $('toggleShow').onclick = () => put({ visible: d.visible === false });
   document.querySelectorAll('[data-namesize]').forEach(b => b.onclick = () =>
     put({ nameSize: clamp((Number(d.nameSize) || 34) + Number(b.dataset.namesize), 16, 60) }));
@@ -497,6 +500,7 @@
     document.querySelectorAll('[data-bugmove^="X:"]').forEach(b => b.disabled = d.layout === 'bar');
     document.querySelectorAll('[data-pby]').forEach(b => b.classList.toggle('sel', (b.dataset.pby === 'on') === (d.presentedBy !== false)));
     document.querySelectorAll('[data-barcenter]').forEach(b => b.classList.toggle('sel', (b.dataset.barcenter === 'on') === (d.barCenterNames === true)));
+    document.querySelectorAll('[data-barsptop]').forEach(b => b.classList.toggle('sel', (b.dataset.barsptop === 'on') === (d.barSponsorTop === true)));
     document.querySelectorAll('[data-cmode]').forEach(b => b.classList.toggle('sel', b.dataset.cmode === d.clockMode));
     renderCam();
     $('startStop').className = 'big';

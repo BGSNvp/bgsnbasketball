@@ -81,6 +81,7 @@
   #game .gtop button { height: auto; padding: 3px 10px; font-size: min(4.6vw, 3vh); }
   .gclock { display: flex; align-items: center; justify-content: space-between; gap: 2vw; }
   #game .clock { font-size: min(13vw, 8.5vh); min-width: 0; }
+  #game .clock.long { font-size: min(10.5vw, 8.5vh); }
   #game .gclock button { height: min(13vw, 8vh); width: 27vw; flex: none; font-size: min(6.5vw, 4.2vh); }
   #game .gclock [data-startstop] { height: min(17vw, 11vh); width: 30vw; font-size: min(7.5vw, 5vh); }
   #game .gclock #gReset { width: 22vw; font-size: min(5vw, 3.4vh); line-height: 1.05; }
@@ -292,7 +293,7 @@
   }
   setInterval(() => {
     const ms = clockRemaining(d);
-    document.querySelectorAll('#clock, [data-clockv]').forEach(c => { c.textContent = formatClock(ms); c.classList.toggle('running', !!d.clockRunning); });
+    document.querySelectorAll('#clock, [data-clockv]').forEach(c => { const t = formatClock(ms); c.textContent = t; c.classList.toggle('running', !!d.clockRunning); c.classList.toggle('long', t.length > 4); });
     if (d.clockRunning && ms <= 0) put({ clockRunning: false, clockMs: 0 });
   }, 50);
 

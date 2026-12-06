@@ -32,7 +32,7 @@
       linear-gradient(90deg, #80858c 0%, #b9bdc2 18%, #8d9299 36%, #aeb2b7 54%, #82878e 72%, #b4b8bd 88%, #878c93 100%); }
   /* Solid team color under the logo + name (--tb = team box width), feathered to black (eased) just after FOULS starts */
   .row { display: flex; height: 58px; background-color: #141414; background-repeat: no-repeat;
-    background-image: linear-gradient(90deg, rgba(20,20,20,0) calc(var(--tb, 60px) - 15px), rgba(20,20,20,0.06) calc(var(--tb, 60px) - 9.75px), rgba(20,20,20,0.2) calc(var(--tb, 60px) - 4.5px), rgba(20,20,20,0.5) calc(var(--tb, 60px) + 2.5px), rgba(20,20,20,0.8) calc(var(--tb, 60px) + 9.5px), rgba(20,20,20,0.94) calc(var(--tb, 60px) + 14.75px), rgba(20,20,20,1) calc(var(--tb, 60px) + 20px)), linear-gradient(var(--c), var(--c));
+    background-image: linear-gradient(90deg, rgba(20,20,20,0) calc(var(--tb, 60px) - 50px), rgba(20,20,20,0.06) calc(var(--tb, 60px) - 39.5px), rgba(20,20,20,0.2) calc(var(--tb, 60px) - 29px), rgba(20,20,20,0.5) calc(var(--tb, 60px) - 15px), rgba(20,20,20,0.8) calc(var(--tb, 60px) - 1px), rgba(20,20,20,0.94) calc(var(--tb, 60px) + 9.5px), rgba(20,20,20,1) calc(var(--tb, 60px) + 20px)), linear-gradient(var(--c), var(--c));
     background-size: calc(100% - 84px) 100%; }
 
   /* Logo + team name share one box; each can be moved inside it */
@@ -110,7 +110,7 @@
   .bar .rows { display: contents; }
   .bar .away { order: 1; } .bar .clockbox { order: 2; } .bar .home { order: 3; }
   .bar .home { flex-direction: row-reverse; background-position: right;
-    background-image: linear-gradient(270deg, rgba(20,20,20,0) calc(var(--tb, 60px) - 15px), rgba(20,20,20,0.06) calc(var(--tb, 60px) - 9.75px), rgba(20,20,20,0.2) calc(var(--tb, 60px) - 4.5px), rgba(20,20,20,0.5) calc(var(--tb, 60px) + 2.5px), rgba(20,20,20,0.8) calc(var(--tb, 60px) + 9.5px), rgba(20,20,20,0.94) calc(var(--tb, 60px) + 14.75px), rgba(20,20,20,1) calc(var(--tb, 60px) + 20px)), linear-gradient(var(--c), var(--c)); }
+    background-image: linear-gradient(270deg, rgba(20,20,20,0) calc(var(--tb, 60px) - 50px), rgba(20,20,20,0.06) calc(var(--tb, 60px) - 39.5px), rgba(20,20,20,0.2) calc(var(--tb, 60px) - 29px), rgba(20,20,20,0.5) calc(var(--tb, 60px) - 15px), rgba(20,20,20,0.8) calc(var(--tb, 60px) - 1px), rgba(20,20,20,0.94) calc(var(--tb, 60px) + 9.5px), rgba(20,20,20,1) calc(var(--tb, 60px) + 20px)), linear-gradient(var(--c), var(--c)); }
   /* Home side is a mirror image: logo on the right, flipped, and its left/right nudges are mirrored too */
   .bar .home .logo { left: auto; right: 0; padding: 0 4px 0 0; justify-content: flex-end; }
   .bar .home .logo img { transform-origin: right center;
@@ -220,6 +220,7 @@
     board.setProperty('--by', (Number(d.bugY) || 0) + 'px');
     const ns = Number(d.nameSize);
     nameFs = ns >= 16 && ns <= 60 ? ns : 34;
+    centerNames = d.barCenterNames === true;
     for (const t of ['home', 'away']) {
       setRankText($(t + 'Name'), d[t + 'Name']);
       setScore(t, d[t + 'Score']);
@@ -270,8 +271,8 @@
 
   // Both team boxes are sized to the longer name so the fouls/BONUS area sits snug after it.
   // The board widens for bigger names; only names too long for BOX_MAX shrink, together, so both rows match.
-  const BOX_MIN = 180, BOX_MAX = 560, NAME_LEFT = 76, NAME_PAD = 8;
-  let nameFs = 34;
+  const BOX_MIN = 180, BOX_MAX = 560, NAME_LEFT = 76, NAME_PAD = 8, FOULS_PAD = 12;
+  let nameFs = 34, centerNames = false;
   // The sponsor bar takes the board's width without widening it; long names shrink to fit
   function fitSponsor() {
     const sp = $('sponsor');
@@ -292,7 +293,9 @@
     const bar = $('board').classList.contains('bar');
     const widest = () => Math.max(...boxes.map(b => b.scrollWidth));
     // In Bar every name is shifted out to the widest name's width (see --fill), so size the box for that
-    const needOf = b => NAME_LEFT + Math.max(0, parseFloat(b.style.getPropertyValue('--nx')) || 0) + (bar ? widest() : b.scrollWidth) + NAME_PAD;
+    const centered = bar && centerNames;
+    const nxOf = b => parseFloat(b.style.getPropertyValue('--nx')) || 0;
+    const needOf = b => NAME_LEFT + Math.max(0, nxOf(b)) + (bar ? widest() : b.scrollWidth) + NAME_PAD;
     const need = () => Math.max(...boxes.map(needOf));
     let fs = nameFs;
     const apply = () => boxes.forEach(b => b.style.fontSize = fs + 'px');
@@ -304,6 +307,16 @@
     // Bar: the shorter name moves over by the width difference, so equal Name X nudges give equal gaps to FOULS
     const wmax = widest();
     boxes.forEach(b => b.style.setProperty('--fill', (wmax - b.scrollWidth) + 'px'));
+    // Bar "Center names": each name sits halfway between its logo's inner edge and FOULS (Name X is ignored)
+    if (centered) boxes.forEach(b => {
+      const tb = b.parentElement, home = !!tb.closest('.home');
+      const r = tb.getBoundingClientRect(), k = r.width / tb.offsetWidth || 1;
+      const img = tb.querySelector('.logo img'), ir = img.getBoundingClientRect();
+      const edge = ir.width ? Math.min(tb.offsetWidth, Math.max(0, (home ? r.right - ir.left : ir.right - r.left) / k)) : 0;
+      const fouls = tb.offsetWidth + FOULS_PAD;
+      const left = Math.max(0, Math.min((edge + fouls - b.scrollWidth) / 2, tb.offsetWidth - NAME_PAD - b.scrollWidth));
+      b.style.setProperty('--fill', (left - NAME_LEFT - nxOf(b)) + 'px');
+    });
     // Fouls/BONUS area hugs the name: both rows get the width of the wider content
     const infos = [...document.querySelectorAll('.info')];
     infos.forEach(i => i.style.width = '');
@@ -429,6 +442,7 @@
     if (data.clockMode === 'gym' && camAllowed) cam.start(); else cam.stop();
   }, err => console.warn(err));
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitNames);
+  ['homeLogo', 'awayLogo'].forEach(id => $(id).addEventListener('load', fitNames));
   render();
 </script>
 </body>

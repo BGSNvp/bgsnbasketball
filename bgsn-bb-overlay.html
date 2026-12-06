@@ -190,7 +190,7 @@
 
 <script type="module">
   import { subscribe } from './bb-store.js';
-  import { withDefaults, clockRemaining, formatClock, setRankText } from './bb-common.js';
+  import { withDefaults, clockRemaining, formatClock, setRankText, nameOffset } from './bb-common.js';
   import { createReceiver } from './bb-clockcam.js';
 
   const $ = id => document.getElementById(id);
@@ -232,8 +232,8 @@
       img.style.setProperty('--y', (Number(d[t + 'LogoY']) || 0) + 'px');
       img.style.setProperty('--f', d[t + 'LogoFlip'] ? -1 : 1);
       const nm = $(t + 'Name').parentElement;
-      nm.style.setProperty('--nx', (Number(d[t + 'NameX']) || 0) + 'px');
-      nm.style.setProperty('--ny', (Number(d[t + 'NameY']) || 0) + 'px');
+      nm.style.setProperty('--nx', nameOffset(d, t, 'X') + 'px');
+      nm.style.setProperty('--ny', nameOffset(d, t, 'Y') + 'px');
       const max = Math.max(0, Math.min(10, (Number(d.maxTO) || 0) + ({ OT: 1, '2OT': 2 }[d.period] || 0)));
       dots($(t + 'TOs'), Math.min(max, Number(d[t + 'TO']) || 0), max);
     }
@@ -271,7 +271,7 @@
 
   // Both team boxes are sized to the longer name so the fouls/BONUS area sits snug after it.
   // The board widens for bigger names; only names too long for BOX_MAX shrink, together, so both rows match.
-  const BOX_MIN = 180, BOX_MAX = 560, NAME_LEFT = 76, NAME_PAD = 8, FOULS_PAD = 12;
+  const BOX_MIN = 180, BOX_MAX = 560, NAME_LEFT = 76, NAME_PAD = 8, FOULS_PAD = 12, CENTER_ROOM = 64;
   let nameFs = 34, centerNames = false;
   // The sponsor bar takes the board's width without widening it; long names shrink to fit
   function fitSponsor() {
@@ -295,7 +295,8 @@
     // In Bar every name is shifted out to the widest name's width (see --fill), so size the box for that
     const centered = bar && centerNames;
     const nxOf = b => parseFloat(b.style.getPropertyValue('--nx')) || 0;
-    const needOf = b => NAME_LEFT + Math.max(0, nxOf(b)) + (bar ? widest() : b.scrollWidth) + NAME_PAD;
+    // Center names: fixed room to center in, so Name X only nudges the name
+    const needOf = b => NAME_LEFT + (centered ? CENTER_ROOM : Math.max(0, nxOf(b))) + (bar ? widest() : b.scrollWidth) + NAME_PAD;
     const need = () => Math.max(...boxes.map(needOf));
     let fs = nameFs;
     const apply = () => boxes.forEach(b => b.style.fontSize = fs + 'px');
@@ -307,7 +308,7 @@
     // Bar: the shorter name moves over by the width difference, so equal Name X nudges give equal gaps to FOULS
     const wmax = widest();
     boxes.forEach(b => b.style.setProperty('--fill', (wmax - b.scrollWidth) + 'px'));
-    // Bar "Center names": each name sits halfway between its logo's inner edge and FOULS (Name X is ignored)
+    // Bar "Center names": each name sits halfway between its logo's inner edge and FOULS; Name X nudges from there
     if (centered) boxes.forEach(b => {
       const tb = b.parentElement, home = !!tb.closest('.home');
       const r = tb.getBoundingClientRect(), k = r.width / tb.offsetWidth || 1;
@@ -315,7 +316,7 @@
       const edge = ir.width ? Math.min(tb.offsetWidth, Math.max(0, (home ? r.right - ir.left : ir.right - r.left) / k)) : 0;
       const fouls = tb.offsetWidth + FOULS_PAD;
       const left = Math.max(0, Math.min((edge + fouls - b.scrollWidth) / 2, tb.offsetWidth - NAME_PAD - b.scrollWidth));
-      b.style.setProperty('--fill', (left - NAME_LEFT - nxOf(b)) + 'px');
+      b.style.setProperty('--fill', (left - NAME_LEFT) + 'px');
     });
     // Fouls/BONUS area hugs the name: both rows get the width of the wider content
     const infos = [...document.querySelectorAll('.info')];

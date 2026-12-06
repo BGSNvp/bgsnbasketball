@@ -14,6 +14,17 @@ export const DEFAULTS = {
   bugScale: 1, bugX: 0, bugY: 0, clockMode: 'manual'
 };
 
+// Team name nudge for the layout on screen. Bar has its own per-team values (barHomeNameX, ...);
+// until one is set, Bar uses the Corner value (X is 0 when Center names is ON).
+export function nameKey(d, t, axis) {
+  return d.layout === 'bar' ? 'bar' + t[0].toUpperCase() + t.slice(1) + 'Name' + axis : t + 'Name' + axis;
+}
+export function nameOffset(d, t, axis) {
+  const v = d[nameKey(d, t, axis)];
+  if (v !== undefined && v !== null && v !== '') return Number(v) || 0;
+  return axis === 'X' && d.barCenterNames === true ? 0 : Number(d[t + 'Name' + axis]) || 0;
+}
+
 export function withDefaults(d) { return Object.assign({}, DEFAULTS, d || {}); }
 
 export function clockRemaining(d, now = Date.now()) {

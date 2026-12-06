@@ -189,9 +189,9 @@
 <div class="ticker ticker-lower" id="ticker2Bar"><div class="ticker-label"><span id="ticker2DateTime"></span></div><div class="ticker-content"><div class="ticker-scroll" id="ticker2Scroll"></div></div></div>
 
 <script type="module">
-  import { subscribe } from './bb-store.js';
-  import { withDefaults, clockRemaining, formatClock, setRankText, nameOffset } from './bb-common.js';
-  import { createReceiver } from './bb-clockcam.js';
+  import { subscribe } from './bb-store.js?v=71';
+  import { withDefaults, clockRemaining, formatClock, setRankText, nameOffset } from './bb-common.js?v=71';
+  import { createReceiver } from './bb-clockcam.js?v=71';
 
   const $ = id => document.getElementById(id);
   let data = withDefaults({});

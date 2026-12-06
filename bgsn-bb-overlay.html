@@ -128,7 +128,7 @@
   .bar .sponsor.wrap { white-space: normal; }
   .bar .sponsor.wrap #sponsorInner { display: block; text-align: center; line-height: 1.05; }
   .bar .sponsor { flex: 1; width: auto; min-width: 0; height: 58px; border-top: 0; border-left: 2px solid var(--gold); }
-  /* Bar "Sponsor on top": a slim gold-edged tab centered over the board, from the away score to the home score */
+  /* Bar "Sponsor on top": a slim gold-edged tab centered over the board, from the outer edge of away FOULS to the outer edge of home FOULS */
   .bug.bar.sptop { left: 50%; right: auto; transform: translate(-50%, var(--by, 0px)); }
   .bar.sptop .sponsor { position: absolute; bottom: calc(100% + 3px); left: var(--spl, 0px); width: var(--spw, 450px); min-width: 0; flex: none;
     height: 36px; border: 0; border-top: 3px solid var(--gold); border-radius: 10px 10px 0 0; box-shadow: 0 -3px 12px rgba(0,0,0,0.5); }
@@ -282,6 +282,11 @@
   function fitSponsor() {
     const sp = $('sponsor');
     sp.style.fontSize = ''; sp.classList.remove('wrap');
+    // Bar "Sponsor on top": every sponsor is 23px; only one too long for the tab shrinks so it isn't cut off
+    if ($('board').classList.contains('bar') && $('board').classList.contains('sptop')) {
+      for (let f = 23; f >= 8; f -= 1) { sp.style.fontSize = f + 'px'; if (sp.scrollWidth <= sp.clientWidth) break; }
+      return;
+    }
     for (let f = 34; sp.scrollWidth > sp.clientWidth && f > 14; f -= 1) sp.style.fontSize = (f - 1) + 'px';
     // Bar: a sponsor too long for one line at 14px wraps onto more lines instead of being cut off
     if (sp.scrollWidth > sp.clientWidth && $('board').classList.contains('bar')) {
@@ -331,7 +336,7 @@
     infos.forEach(i => i.style.width = iw + 'px');
     if (bar && $('board').classList.contains('sptop')) {
       const br = $('board').getBoundingClientRect(), k = br.width / $('board').offsetWidth || 1;
-      const a = $('awayScore').getBoundingClientRect(), h = $('homeScore').getBoundingClientRect();
+      const a = document.querySelector('.away .info').getBoundingClientRect(), h = document.querySelector('.home .info').getBoundingClientRect();
       $('board').style.setProperty('--spl', ((a.left - br.left) / k - 3) + 'px');
       $('board').style.setProperty('--spw', ((h.right - a.left) / k) + 'px');
     }

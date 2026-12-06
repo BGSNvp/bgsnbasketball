@@ -175,7 +175,7 @@
     <div class="row"><label class="lbl">Team names</label><button data-namesize="-2">−</button><span class="val" id="nameSizeV">34</span><button data-namesize="2">+</button><button id="nameSizeReset">Reset</button></div>
     <div class="note">Text size of both team names (normal is 34). A long name still shrinks to fit its box.</div>
     <div class="row"><label class="lbl">Center names</label><button data-barcenter="on">ON</button><button data-barcenter="off">OFF</button></div>
-    <div class="note">Bar only. ON puts each name halfway between its logo and FOULS, and Name ◀ ▶ is ignored in Bar. Corner is unchanged.</div>
+    <div class="note">Bar only. ON puts each name halfway between its logo and FOULS. Name arrows nudge from there. Corner is unchanged.</div>
   </section>
 
   <section class="gold wide">
@@ -248,7 +248,7 @@
 
 <script type="module">
   import { subscribe, save, configured } from './bb-store.js';
-  import { withDefaults, clockRemaining, formatClock } from './bb-common.js';
+  import { withDefaults, clockRemaining, formatClock, nameKey, nameOffset } from './bb-common.js';
   import { subscribeCam } from './bb-clockcam.js';
 
   const $ = id => document.getElementById(id);
@@ -414,10 +414,9 @@
   const NAME_LIM = { X: [-76, 200], Y: [-20, 20] };
   document.querySelectorAll('[data-namemove]').forEach(b => b.onclick = () => {
     const [t, axis, n] = b.dataset.namemove.split(':');
-    const f = t + 'Name' + axis;
-    put({ [f]: clamp((Number(d[f]) || 0) + Number(n), ...NAME_LIM[axis]) });
+    put({ [nameKey(d, t, axis)]: clamp(nameOffset(d, t, axis) + Number(n), ...NAME_LIM[axis]) });
   });
-  document.querySelectorAll('[data-namereset]').forEach(b => b.onclick = () => put({ [b.dataset.namereset + 'NameX']: 0, [b.dataset.namereset + 'NameY']: 0 }));
+  document.querySelectorAll('[data-namereset]').forEach(b => b.onclick = () => put({ [nameKey(d, b.dataset.namereset, 'X')]: 0, [nameKey(d, b.dataset.namereset, 'Y')]: 0 }));
   document.querySelectorAll('[data-clearlogo]').forEach(b => b.onclick = () => put({ [b.dataset.clearlogo + 'Logo']: '' }));
 
   // ─── Tickers ───
@@ -502,7 +501,7 @@
     document.querySelectorAll('#startStop, [data-startstop]').forEach(sb => { sb.textContent = d.clockRunning ? 'STOP' : 'START'; sb.classList.toggle('stop', !!d.clockRunning); sb.classList.toggle('go', !d.clockRunning); });
     $('toggleShow').textContent = d.visible === false ? 'SHOW SCOREBOARD' : 'HIDE SCOREBOARD';
     $('nameSizeV').textContent = Number(d.nameSize) || 34;
-    for (const t of ['away', 'home']) $(t + 'NamePos').textContent = 'X ' + (Number(d[t + 'NameX']) || 0) + ' · Y ' + (Number(d[t + 'NameY']) || 0);
+    for (const t of ['away', 'home']) $(t + 'NamePos').textContent = (d.layout === 'bar' ? 'Bar' : 'Corner') + ' X ' + nameOffset(d, t, 'X') + ' · Y ' + nameOffset(d, t, 'Y');
     $('bugScaleV').textContent = Math.round((Number(d.bugScale) || 1) * 100) + '%';
     $('bugPosV').textContent = (Number(d.bugX) || 0) + ', ' + (Number(d.bugY) || 0);
     renderTickers();

@@ -315,8 +315,9 @@
       const img = tb.querySelector('.logo img'), ir = img.getBoundingClientRect();
       const edge = ir.width ? Math.min(tb.offsetWidth, Math.max(0, (home ? r.right - ir.left : ir.right - r.left) / k)) : 0;
       const fouls = tb.offsetWidth + FOULS_PAD;
-      const left = Math.max(0, Math.min((edge + fouls - b.scrollWidth) / 2, tb.offsetWidth - NAME_PAD - b.scrollWidth));
-      b.style.setProperty('--fill', (left - NAME_LEFT) + 'px');
+      const fit = x => Math.max(0, Math.min(x, tb.offsetWidth - NAME_PAD - b.scrollWidth));
+      const left = fit(fit((edge + fouls - b.scrollWidth) / 2) + nxOf(b));
+      b.style.setProperty('--fill', (left - NAME_LEFT - nxOf(b)) + 'px');
     });
     // Fouls/BONUS area hugs the name: both rows get the width of the wider content
     const infos = [...document.querySelectorAll('.info')];

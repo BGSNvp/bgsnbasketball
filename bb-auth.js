@@ -48,10 +48,13 @@ function build(title) {
 }
 
 // Covers the page with the sign-in screen whenever nobody is signed in on this phone.
-export function requireSignIn(title) {
+export function requireSignIn(title, onSignedOut) {
   if (!auth) return;
   const box = build(title);
-  onAuthStateChanged(auth, user => box.classList.toggle('on', !user));
+  onAuthStateChanged(auth, user => {
+    box.classList.toggle('on', !user);
+    if (!user) { box.querySelector('#signinPass').value = ''; if (onSignedOut) onSignedOut(); }
+  });
 }
 
 export function signOutButton(btn) {

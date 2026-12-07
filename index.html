@@ -14,6 +14,7 @@
   h1 span { color: var(--gold); }
   #status { font-size: 17px; font-weight: 700; padding: 4px 12px; border-radius: 20px; border: 2px solid var(--neon); color: var(--neon); }
   #status.bad { border-color: var(--red); color: var(--red); }
+  .signout { max-width: 1180px; margin: 10px auto 4px; text-align: right; }
   .wrap { max-width: 1180px; margin: 0 auto; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; align-items: start; }
   section.wide { grid-column: 1 / -1; }
   section { background: var(--card); border: 3px solid var(--neon); border-radius: 8px; padding: 5px 8px; box-shadow: 0 0 10px rgba(0,255,208,0.35); }
@@ -221,6 +222,8 @@
   </section>
 </div>
 
+<div class="signout"><button id="signOut">SIGN OUT</button></div>
+
 <div id="game">
   <div class="gtop"><h2>GAME VIEW</h2><span class="glayout"><button data-layout="corner">CORNER</button><button data-layout="bar">BAR</button></span><button class="back" id="gameOff">✕ BACK</button></div>
   <div class="gper" id="gPeriods"></div>
@@ -249,9 +252,13 @@
 </div></div>
 
 <script type="module">
-  import { subscribe, save, configured } from './bb-store.js?v=73';
-  import { withDefaults, clockRemaining, formatClock, nameKey, nameOffset } from './bb-common.js?v=73';
-  import { subscribeCam } from './bb-clockcam.js?v=73';
+  import { subscribe, save, configured } from './bb-store.js?v=74';
+  import { withDefaults, clockRemaining, formatClock, nameKey, nameOffset } from './bb-common.js?v=74';
+  import { subscribeCam } from './bb-clockcam.js?v=74';
+  import { requireSignIn, signOutButton } from './bb-auth.js?v=74';
+
+  requireSignIn('BGSN BASKETBALL');
+  signOutButton(document.getElementById('signOut'));
 
   const $ = id => document.getElementById(id);
   const PERIODS = ['1ST', '2ND', 'HALF', '3RD', '4TH', 'OT', '2OT', 'FINAL'];

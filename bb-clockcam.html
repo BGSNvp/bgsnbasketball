@@ -41,7 +41,10 @@
 
 <script type="module">
 import { setDoc } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
-import { camRef as ref, subscribeCam, ICE, gathered } from './bb-clockcam.js?v=73';
+import { camRef as ref, subscribeCam, ICE, gathered } from './bb-clockcam.js?v=74';
+import { requireSignIn } from './bb-auth.js?v=74';
+
+requireSignIn('CLOCK CAM');
 
 const $ = id => document.getElementById(id);
 const say = (t, c) => { $('status').textContent = t; $('status').style.color = c || '#fff'; };

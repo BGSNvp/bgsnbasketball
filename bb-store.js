@@ -5,7 +5,8 @@ import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/f
 import { firebaseConfig } from "./firebase-config.js";
 
 export const configured = !!firebaseConfig.projectId && !String(firebaseConfig.apiKey).startsWith('PASTE');
-export const db = configured ? getFirestore(initializeApp(firebaseConfig)) : null;
+export const app = configured ? initializeApp(firebaseConfig) : null;
+export const db = app ? getFirestore(app) : null;
 const ref = db ? doc(db, 'basketball', 'live') : null;
 
 export function subscribe(onData, onError) {

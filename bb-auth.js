@@ -6,10 +6,10 @@ import { app } from './bb-store.js?v=74';
 export const auth = app ? getAuth(app) : null;
 
 const CSS = `
-  #signin { position: fixed; inset: 0; z-index: 9999; background: #05070b; display: none; align-items: center; justify-content: center; padding: 16px;
+  #signin { position: fixed; inset: 0; z-index: 9999; background: #05070b; display: none; overflow-y: auto; padding: 16px; box-sizing: border-box;
     font: 700 20px Arial, sans-serif; color: #fff; }
   #signin.on { display: flex; }
-  #signin form { width: 100%; max-width: 420px; border: 3px solid #00ffd0; border-radius: 10px; padding: 16px; box-shadow: 0 0 14px rgba(0,255,208,0.4); background: #0e1118; }
+  #signin form { margin: auto; width: 100%; max-width: 420px; border: 3px solid #00ffd0; border-radius: 10px; padding: 16px; box-shadow: 0 0 14px rgba(0,255,208,0.4); background: #0e1118; }
   #signin h2 { margin: 0 0 6px; font-size: 26px; color: #ffd960; letter-spacing: 2px; }
   #signin p { margin: 0 0 12px; font-weight: 400; font-size: 18px; line-height: 1.3; }
   #signin label { display: block; margin: 10px 0 4px; }

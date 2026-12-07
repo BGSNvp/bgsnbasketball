@@ -16,5 +16,6 @@ The real lock is `firestore.rules`: anyone can read, but only a signed-in phone 
 Setup, in the Firebase console for project `bgsnbasketball`:
 1. **Authentication → Get started → Email/Password → Enable → Save.**
 2. **Authentication → Users → Add user**: your email and a password.
-3. Sign in on every controller and Clock Cam phone.
-4. **Firestore Database → Rules**: copy the old rules somewhere safe (to undo), paste `firestore.rules`, then **Publish**.
+3. **Authentication → Settings → User actions**: uncheck **Enable create (sign-up)** and save, so nobody else can make their own account.
+4. Sign in on every controller and Clock Cam phone.
+5. **Firestore Database → Rules**: copy the old rules somewhere safe (to undo), paste `firestore.rules`, then **Publish**.

@@ -5,7 +5,7 @@
 //   overlay -> answer    (answerTs = offerTs, written in a transaction so only one overlay wins)
 //   overlay -> status    (at most once a minute)
 import { doc, setDoc, onSnapshot, runTransaction } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
-import { db } from './bb-store.js?v=73';
+import { db } from './bb-store.js?v=74';
 
 export const ICE = [{ urls: 'stun:stun.l.google.com:19302' }];
 export const camRef = db ? doc(db, 'basketball', 'clockcam' + (new URLSearchParams(location.search).get('ch') || '')) : null;

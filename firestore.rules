@@ -1,0 +1,21 @@
+rules_version = '2';
+// Paste into Firebase console → Firestore Database → Rules → Publish.
+// Anyone can READ (the overlay on the YoloBox never signs in).
+// Only a signed-in controller or Clock Cam phone can change the game.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /basketball/{docId} {
+      allow read: if true;
+      allow write: if request.auth != null || overlayCamWrite(docId);
+    }
+
+    // The overlay (not signed in) answers the Clock Cam phone and reports its status.
+    // It may only touch these fields, and only in the clock-camera documents.
+    function overlayCamWrite(docId) {
+      return docId.matches('(clockcam|camtest).*')
+        && request.resource != null
+        && request.resource.data.diff(resource == null ? {} : resource.data).affectedKeys()
+             .hasOnly(['want', 'status', 'statusAt', 'answer', 'answerTs', 'answerBy', 'yoloStatus', 'yoloAt', 'yoloUA']);
+    }
+  }
+}

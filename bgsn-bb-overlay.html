@@ -131,7 +131,7 @@
   /* Bar "Sponsor on top": a slim gold-edged tab centered over the board, from the outer edge of away FOULS to the outer edge of home FOULS */
   .bug.bar.sptop { left: 50%; right: auto; transform: translate(-50%, var(--by, 0px)); }
   .bar.sptop .sponsor { position: absolute; bottom: calc(100% + 3px); left: var(--spl, 0px); width: var(--spw, 450px); min-width: 0; flex: none;
-    height: 36px; border: 0; border-top: 3px solid var(--gold); border-radius: 10px 10px 0 0; box-shadow: 0 -3px 12px rgba(0,0,0,0.5); }
+    height: 54px; border: 0; border-top: 3px solid var(--gold); border-radius: 10px 10px 0 0; box-shadow: 0 -3px 12px rgba(0,0,0,0.5); }
 
   /* ─── Two bottom tickers (same look and controls as the football overlay) ─── */
   .ticker { --tk-h: var(--tk1-h, 38px); position: absolute; bottom: var(--tk1-off, var(--tk2-h, 38px)); left: 0; width: 1920px; height: var(--tk-h);
@@ -219,6 +219,8 @@
     $('board').classList.toggle('hidden', d.visible === false);
     $('board').classList.toggle('bar', d.layout === 'bar');
     $('board').classList.toggle('sptop', d.barSponsorTop === true);
+    const sts = Number(d.barSponsorSize);
+    spTopFs = sts >= 14 && sts <= 44 ? sts : 23;
     const bs = Number(d.bugScale), board = $('board').style;
     board.setProperty('--bs', bs >= 0.5 && bs <= 2 ? bs : 1);
     board.setProperty('--bx', (Number(d.bugX) || 0) + 'px');
@@ -277,14 +279,14 @@
   // Both team boxes are sized to the longer name so the fouls/BONUS area sits snug after it.
   // The board widens for bigger names; only names too long for BOX_MAX shrink, together, so both rows match.
   const BOX_MIN = 180, BOX_MAX = 560, NAME_LEFT = 76, NAME_PAD = 8, FOULS_PAD = 12, CENTER_ROOM = 64;
-  let nameFs = 34, centerNames = false;
+  let nameFs = 34, centerNames = false, spTopFs = 23;
   // The sponsor bar takes the board's width without widening it; long names shrink to fit
   function fitSponsor() {
     const sp = $('sponsor');
     sp.style.fontSize = ''; sp.classList.remove('wrap');
-    // Bar "Sponsor on top": every sponsor is 23px; only one too long for the tab shrinks so it isn't cut off
+    // Bar "Sponsor on top": every sponsor uses the Top sponsor size; only one too long for the tab shrinks so it isn't cut off
     if ($('board').classList.contains('bar') && $('board').classList.contains('sptop')) {
-      for (let f = 23; f >= 8; f -= 1) { sp.style.fontSize = f + 'px'; if (sp.scrollWidth <= sp.clientWidth) break; }
+      for (let f = spTopFs; f >= 8; f -= 1) { sp.style.fontSize = f + 'px'; if (sp.scrollWidth <= sp.clientWidth) break; }
       return;
     }
     for (let f = 34; sp.scrollWidth > sp.clientWidth && f > 14; f -= 1) sp.style.fontSize = (f - 1) + 'px';

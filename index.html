@@ -178,7 +178,9 @@
     <div class="row"><label class="lbl">Center names</label><button data-barcenter="on">ON</button><button data-barcenter="off">OFF</button></div>
     <div class="note">Bar only. ON puts each name halfway between its logo and FOULS. Name arrows nudge from there. Corner is unchanged.</div>
     <div class="row"><label class="lbl">Sponsor on top</label><button data-barsptop="on">ON</button><button data-barsptop="off">OFF</button></div>
-    <div class="note">Bar only. ON moves the sponsor to a tab on top of the board, from the outer edge of one FOULS to the other, with sponsors at size 23. Corner is unchanged.</div>
+    <div class="note">Bar only. ON moves the sponsor to a tab on top of the board, from the outer edge of one FOULS to the other, with sponsors at the Top sponsor size. Corner is unchanged.</div>
+    <div class="row"><label class="lbl">Top sponsor size</label><button data-sptopsize="-1">−</button><span class="val" id="spTopSizeV">23</span><button data-sptopsize="1">+</button><button id="spTopSizeReset">Reset</button></div>
+    <div class="note">Bar with Sponsor on top only. Normal is 23, up to 44. A sponsor too long for the tab at this size shrinks just enough to fit.</div>
   </section>
 
   <section class="gold wide">
@@ -470,6 +472,9 @@
   document.querySelectorAll('[data-namesize]').forEach(b => b.onclick = () =>
     put({ nameSize: clamp((Number(d.nameSize) || 34) + Number(b.dataset.namesize), 16, 60) }));
   $('nameSizeReset').onclick = () => put({ nameSize: 34 });
+  document.querySelectorAll('[data-sptopsize]').forEach(b => b.onclick = () =>
+    put({ barSponsorSize: clamp((Number(d.barSponsorSize) || 23) + Number(b.dataset.sptopsize), 14, 44) }));
+  $('spTopSizeReset').onclick = () => put({ barSponsorSize: 23 });
   document.querySelectorAll('[data-bugscale]').forEach(b => b.onclick = () =>
     put({ bugScale: Math.round(clamp((Number(d.bugScale) || 1) + Number(b.dataset.bugscale), 0.5, 2) * 100) / 100 }));
   const BUG_LIM = { X: [-60, 1800], Y: [-1000, 200] };
@@ -514,6 +519,7 @@
     document.querySelectorAll('#startStop, [data-startstop]').forEach(sb => { sb.textContent = d.clockRunning ? 'STOP' : 'START'; sb.classList.toggle('stop', !!d.clockRunning); sb.classList.toggle('go', !d.clockRunning); });
     $('toggleShow').textContent = d.visible === false ? 'SHOW SCOREBOARD' : 'HIDE SCOREBOARD';
     $('nameSizeV').textContent = Number(d.nameSize) || 34;
+    $('spTopSizeV').textContent = Number(d.barSponsorSize) || 23;
     for (const t of ['away', 'home']) $(t + 'NamePos').textContent = (d.layout === 'bar' ? 'Bar' : 'Corner') + ' X ' + (nameOffset(d, t, 'X') * screenDir(t, 'X') || 0) + ' · Y ' + nameOffset(d, t, 'Y');
     $('bugScaleV').textContent = Math.round((Number(d.bugScale) || 1) * 100) + '%';
     $('bugPosV').textContent = (Number(d.bugX) || 0) + ', ' + (Number(d.bugY) || 0);

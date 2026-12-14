@@ -447,7 +447,7 @@
       el._len = txt.length; el.style.fontSize = '';
       for (let f = 50; el.scrollWidth > el.clientWidth && f > 30; f -= 2) el.style.fontSize = (f - 2) + 'px';
     }
-    el.classList.toggle('low', ms < 60000);
+    el.classList.toggle('low', ms < 20000);
     const vid = $('clockVid'), box = el.parentElement;
     const show = cam.isPlaying() && !$('board').classList.contains('hidden');
     box.classList.toggle('cam', show);

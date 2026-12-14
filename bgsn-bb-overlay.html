@@ -194,7 +194,7 @@
 
 <script type="module">
   import { subscribe } from './bb-store.js?v=75';
-  import { withDefaults, clockRemaining, formatClock, setRankText, nameOffset, logoOffset } from './bb-common.js?v=75';
+  import { withDefaults, clockRemaining, formatClock, setRankText, nameOffset, logoOffset, logoZoom } from './bb-common.js?v=75';
   import { createReceiver } from './bb-clockcam.js?v=75';
 
   const $ = id => document.getElementById(id);
@@ -236,7 +236,7 @@
       $(t + 'Fouls').textContent = d[t + 'Fouls'];
       const img = $(t + 'Logo');
       if (img.getAttribute('src') !== (d[t + 'Logo'] || '')) img.setAttribute('src', d[t + 'Logo'] || '');
-      img.style.setProperty('--z', Number(d[t + 'LogoZoom']) || 1);
+      img.style.setProperty('--z', logoZoom(d, t));
       img.style.setProperty('--x', logoOffset(d, t, 'X') + 'px');
       img.style.setProperty('--y', logoOffset(d, t, 'Y') + 'px');
       img.style.setProperty('--f', d[t + 'LogoFlip'] ? -1 : 1);

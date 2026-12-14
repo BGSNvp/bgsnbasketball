@@ -193,9 +193,9 @@
 <div class="ticker ticker-lower" id="ticker2Bar"><div class="ticker-label"><span id="ticker2DateTime"></span></div><div class="ticker-content"><div class="ticker-scroll" id="ticker2Scroll"></div></div></div>
 
 <script type="module">
-  import { subscribe } from './bb-store.js?v=74';
-  import { withDefaults, clockRemaining, formatClock, setRankText, nameOffset } from './bb-common.js?v=74';
-  import { createReceiver } from './bb-clockcam.js?v=74';
+  import { subscribe } from './bb-store.js?v=75';
+  import { withDefaults, clockRemaining, formatClock, setRankText, nameOffset, logoOffset, logoZoom } from './bb-common.js?v=75';
+  import { createReceiver } from './bb-clockcam.js?v=75';
 
   const $ = id => document.getElementById(id);
   let data = withDefaults({});
@@ -236,9 +236,9 @@
       $(t + 'Fouls').textContent = d[t + 'Fouls'];
       const img = $(t + 'Logo');
       if (img.getAttribute('src') !== (d[t + 'Logo'] || '')) img.setAttribute('src', d[t + 'Logo'] || '');
-      img.style.setProperty('--z', Number(d[t + 'LogoZoom']) || 1);
-      img.style.setProperty('--x', (Number(d[t + 'LogoX']) || 0) + 'px');
-      img.style.setProperty('--y', (Number(d[t + 'LogoY']) || 0) + 'px');
+      img.style.setProperty('--z', logoZoom(d, t));
+      img.style.setProperty('--x', logoOffset(d, t, 'X') + 'px');
+      img.style.setProperty('--y', logoOffset(d, t, 'Y') + 'px');
       img.style.setProperty('--f', d[t + 'LogoFlip'] ? -1 : 1);
       const nm = $(t + 'Name').parentElement;
       nm.style.setProperty('--nx', nameOffset(d, t, 'X') + 'px');

@@ -25,6 +25,16 @@ export function nameOffset(d, t, axis) {
   return axis === 'X' && d.barCenterNames === true ? 0 : Number(d[t + 'Name' + axis]) || 0;
 }
 
+// Logo position works the same way: Bar has barHomeLogoX, ... and uses the Corner value until one is set.
+export function logoKey(d, t, axis) {
+  return d.layout === 'bar' ? 'bar' + t[0].toUpperCase() + t.slice(1) + 'Logo' + axis : t + 'Logo' + axis;
+}
+export function logoOffset(d, t, axis) {
+  const v = d[logoKey(d, t, axis)];
+  if (v !== undefined && v !== null && v !== '') return Number(v) || 0;
+  return Number(d[t + 'Logo' + axis]) || 0;
+}
+
 export function withDefaults(d) { return Object.assign({}, DEFAULTS, d || {}); }
 
 export function clockRemaining(d, now = Date.now()) {

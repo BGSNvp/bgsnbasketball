@@ -57,15 +57,20 @@
   .poss.on { visibility: visible; }
   .possOff .poss { display: none; }
 
+  /* Timeout pills over FOULS and its number; a gold B when the team is in the bonus (its spot is kept so the board doesn't change width) */
   .info { display: flex; flex-direction: column; justify-content: center; align-items: flex-start;
-    gap: 3px; padding: 0 10px 0 4px; font: 700 20px Arial, sans-serif; color: #fff; letter-spacing: 1px; white-space: nowrap; }
-  .info b { color: #fff; font-size: 24px; }
-  .info > div { line-height: 1; }
-  .tos { display: flex; gap: 9px; margin-bottom: 2px; }
-  .to-dot { width: 15px; height: 5px; border-radius: 2px; background: #444; }
-  .to-dot.on { background: #fff; }
-  .bonus { background: var(--gold); color: #111; padding: 1px 6px; font-size: 13px; line-height: 1; display: none; }
-  .bonus.on { display: inline; }
+    gap: 5px; padding: 0 10px 0 4px; font: 700 16px Arial, sans-serif; color: #ddd; letter-spacing: 1px; white-space: nowrap; }
+  .tos { display: flex; gap: 6px; }
+  .to-dot { width: 18px; height: 9px; border-radius: 5px; background: #333; box-shadow: inset 0 0 0 2px #666; }
+  .to-dot.on { background: #fff; box-shadow: none; }
+  .fl { display: flex; align-items: center; gap: 6px; line-height: 1; }
+  .fl small { font-size: 16px; }
+  .fl b { color: #fff; font-size: 28px; }
+  /* The number's line box has room below the digits, so nudge the pills and fouls down to look centered in the row */
+  .tos, .fl { position: relative; top: 2px; }
+  .bonus { background: var(--gold); color: #111; font: 900 18px Arial, sans-serif; line-height: 24px; width: 20px; margin-left: 4px;
+    text-align: center; border-radius: 3px; letter-spacing: 0; visibility: hidden; }
+  .bonus.on { visibility: visible; }
 
   .score { width: 84px; background: #fff; color: #111; display: flex; align-items: center; justify-content: center;
     font: 900 50px 'Roboto Condensed', sans-serif; box-sizing: border-box; padding-top: 2px; } /* 50px: a 3-digit score (188) still fits the 84px box */
@@ -172,13 +177,13 @@
       <div class="row away">
         <div class="teambox"><div class="logo"><img id="awayLogo" src="" alt=""></div>
         <div class="name"><span id="awayName">AWAY</span><span class="poss" id="possAway"></span></div></div>
-        <div class="info"><div class="tos" id="awayTOs"></div><div>FOULS: <b id="awayFouls">0</b></div><span class="bonus" id="awayBonus">BONUS</span></div>
+        <div class="info"><div class="tos" id="awayTOs"></div><div class="fl"><small>FOULS</small><b id="awayFouls">0</b><span class="bonus" id="awayBonus">B</span></div></div>
         <div class="score" id="awayScore">0</div>
       </div>
       <div class="row home">
         <div class="teambox"><div class="logo"><img id="homeLogo" src="" alt=""></div>
         <div class="name"><span id="homeName">HOME</span><span class="poss" id="possHome"></span></div></div>
-        <div class="info"><div class="tos" id="homeTOs"></div><div>FOULS: <b id="homeFouls">0</b></div><span class="bonus" id="homeBonus">BONUS</span></div>
+        <div class="info"><div class="tos" id="homeTOs"></div><div class="fl"><small>FOULS</small><b id="homeFouls">0</b><span class="bonus" id="homeBonus">B</span></div></div>
         <div class="score" id="homeScore">0</div>
       </div>
     </div>

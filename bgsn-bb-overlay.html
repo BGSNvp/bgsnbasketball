@@ -57,15 +57,14 @@
   .poss.on { visibility: visible; }
   .possOff .poss { display: none; }
 
-  .info { display: flex; flex-direction: column; justify-content: center; align-items: flex-start;
-    gap: 3px; padding: 0 10px 0 4px; font: 700 20px Arial, sans-serif; color: #fff; letter-spacing: 1px; white-space: nowrap; }
-  .info b { color: #fff; font-size: 24px; }
-  .info > div { line-height: 1; }
-  .tos { display: flex; gap: 9px; margin-bottom: 2px; }
-  .to-dot { width: 15px; height: 5px; border-radius: 2px; background: #444; }
-  .to-dot.on { background: #fff; }
-  .bonus { background: var(--gold); color: #111; padding: 1px 6px; font-size: 13px; line-height: 1; display: none; }
-  .bonus.on { display: inline; }
+  /* Timeouts left and fouls: a small label over a big number; a gold B when the team is in the bonus (its spot is kept so the board doesn't change width) */
+  .info { display: flex; align-items: center; gap: 14px; padding: 0 10px 0 4px; font: 700 14px Arial, sans-serif; color: #fff; letter-spacing: 1px; white-space: nowrap; }
+  .stat { display: flex; flex-direction: column; align-items: center; gap: 3px; line-height: 1; }
+  .stat small { font-size: 14px; color: #ddd; }
+  .stat b { color: #fff; font-size: 32px; line-height: 1; }
+  .stat.off { display: none; }
+  .bonus { background: var(--gold); color: #111; font: 900 22px Arial, sans-serif; line-height: 30px; width: 24px; text-align: center; border-radius: 3px; letter-spacing: 0; visibility: hidden; }
+  .bonus.on { visibility: visible; }
 
   .score { width: 84px; background: #fff; color: #111; display: flex; align-items: center; justify-content: center;
     font: 900 50px 'Roboto Condensed', sans-serif; box-sizing: border-box; padding-top: 2px; } /* 50px: a 3-digit score (188) still fits the 84px box */
@@ -121,6 +120,8 @@
   /* Bar: 20px from the name to FOULS (8px of it is the name's own padding) and 20px from timeouts/FOULS to the score */
   .bar .away .info { padding: 0 20px 0 12px; }
   .bar .home .info { padding: 0 12px 0 20px; }
+  .bar .home .info { justify-content: flex-end; }
+  .bar .home .bonus { order: -1; }
   .bar .clockbox { flex-direction: row; height: 58px; padding: 0 18px; gap: 16px; border-right: 2px solid #2a2a2a; }
   .bar .clock { width: 140px; height: 58px; }
   /* Fixed width (fits FINAL) so changing the quarter doesn't resize the bar */
@@ -172,13 +173,13 @@
       <div class="row away">
         <div class="teambox"><div class="logo"><img id="awayLogo" src="" alt=""></div>
         <div class="name"><span id="awayName">AWAY</span><span class="poss" id="possAway"></span></div></div>
-        <div class="info"><div class="tos" id="awayTOs"></div><div>FOULS: <b id="awayFouls">0</b></div><span class="bonus" id="awayBonus">BONUS</span></div>
+        <div class="info"><div class="stat" id="awayTOs"><small>T.O.</small><b id="awayTO">0</b></div><div class="stat"><small>FOULS</small><b id="awayFouls">0</b></div><span class="bonus" id="awayBonus">B</span></div>
         <div class="score" id="awayScore">0</div>
       </div>
       <div class="row home">
         <div class="teambox"><div class="logo"><img id="homeLogo" src="" alt=""></div>
         <div class="name"><span id="homeName">HOME</span><span class="poss" id="possHome"></span></div></div>
-        <div class="info"><div class="tos" id="homeTOs"></div><div>FOULS: <b id="homeFouls">0</b></div><span class="bonus" id="homeBonus">BONUS</span></div>
+        <div class="info"><div class="stat" id="homeTOs"><small>T.O.</small><b id="homeTO">0</b></div><div class="stat"><small>FOULS</small><b id="homeFouls">0</b></div><span class="bonus" id="homeBonus">B</span></div>
         <div class="score" id="homeScore">0</div>
       </div>
     </div>
@@ -202,15 +203,6 @@
   const cam = createReceiver($('clockVid'));
   document.fonts.ready.then(() => { $('clock')._len = -1; });
   const camAllowed = new URLSearchParams(location.search).get('clockcam') !== 'off';
-
-  function dots(el, left, max) {
-    el.textContent = '';
-    for (let i = 0; i < max; i++) {
-      const d = document.createElement('div');
-      d.className = 'to-dot' + (i < left ? ' on' : '');
-      el.appendChild(d);
-    }
-  }
 
   function render() {
     const d = data;
@@ -244,7 +236,8 @@
       nm.style.setProperty('--nx', nameOffset(d, t, 'X') + 'px');
       nm.style.setProperty('--ny', nameOffset(d, t, 'Y') + 'px');
       const max = Math.max(0, Math.min(10, (Number(d.maxTO) || 0) + ({ OT: 1, '2OT': 2 }[d.period] || 0)));
-      dots($(t + 'TOs'), Math.min(max, Number(d[t + 'TO']) || 0), max);
+      $(t + 'TO').textContent = Math.max(0, Math.min(max, Number(d[t + 'TO']) || 0));
+      $(t + 'TOs').classList.toggle('off', max === 0);
     }
     // A team is in the bonus when the OTHER team has reached the foul limit
     const at = Number(d.bonusAt) || 0;

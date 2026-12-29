@@ -371,7 +371,7 @@
     else if (e.key === 'Backspace') padKey('del');
     else if (e.key === 'Enter') document.activeElement === $('padCancel') ? padClose() : padOk();
     else if (e.key === 'Escape') padClose();
-    else if (e.code !== 'Space') return;
+    else if (e.code !== 'Space' || document.activeElement.tagName === 'BUTTON') return;
     e.preventDefault(); e.stopImmediatePropagation();
   }, true);
   bump('data-foul', 'Fouls', 0, () => 99);

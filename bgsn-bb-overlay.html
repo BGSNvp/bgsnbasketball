@@ -30,10 +30,14 @@
   .rows { display: flex; flex-direction: column; gap: 4px;
     background: linear-gradient(90deg, #fff 0, #fff 60px, rgba(255,255,255,0) var(--tb, 240px)),
       linear-gradient(90deg, #80858c 0%, #b9bdc2 18%, #8d9299 36%, #aeb2b7 54%, #82878e 72%, #b4b8bd 88%, #878c93 100%); }
-  /* Solid team color under the logo + name (--tb = team box width), feathered to black (eased) just after FOULS starts */
+  /* Team color: solid behind the logo (--ls = logo's inner edge), a soft-edged black band behind the name,
+     and color above and below it that comes to a point and ends at the fouls (--fe = where FOULS starts) */
   .row { display: flex; height: 58px; background-color: #141414; background-repeat: no-repeat;
-    background-image: linear-gradient(90deg, rgba(20,20,20,0) calc(var(--tb, 60px) - 50px), rgba(20,20,20,0.06) calc(var(--tb, 60px) - 39.5px), rgba(20,20,20,0.2) calc(var(--tb, 60px) - 29px), rgba(20,20,20,0.5) calc(var(--tb, 60px) - 15px), rgba(20,20,20,0.8) calc(var(--tb, 60px) - 1px), rgba(20,20,20,0.94) calc(var(--tb, 60px) + 9.5px), rgba(20,20,20,1) calc(var(--tb, 60px) + 20px)), linear-gradient(var(--c), var(--c));
-    background-size: calc(100% - 84px) 100%; }
+    background-image: linear-gradient(90deg, var(--c) var(--ls, 60px), rgba(20,20,20,0) calc(var(--ls, 60px) + 40px)),
+      linear-gradient(rgba(20,20,20,0) calc(50% - 21px), rgba(20,20,20,0.6) calc(50% - 18px), #141414 calc(50% - 15px), #141414 calc(50% + 15px), rgba(20,20,20,0.6) calc(50% + 18px), rgba(20,20,20,0) calc(50% + 21px)),
+      radial-gradient(60px 31px at calc(var(--fe, 240px) + 10px) 50%, #141414 80%, rgba(20,20,20,0)),
+      linear-gradient(90deg, rgba(20,20,20,0) var(--fe, 240px), rgba(20,20,20,0.5) calc(var(--fe, 240px) + 7px), #141414 calc(var(--fe, 240px) + 14px)),
+      linear-gradient(var(--c), var(--c)); }
 
   /* Logo + team name share one box; each can be moved inside it */
   .away { --c: var(--away); } .home { --c: var(--home); }
@@ -114,8 +118,12 @@
   .bar .main { display: flex; flex: none; }
   .bar .rows { display: contents; }
   .bar .away { order: 1; } .bar .clockbox { order: 2; } .bar .home { order: 3; }
-  .bar .home { flex-direction: row-reverse; background-position: right;
-    background-image: linear-gradient(270deg, rgba(20,20,20,0) calc(var(--tb, 60px) - 50px), rgba(20,20,20,0.06) calc(var(--tb, 60px) - 39.5px), rgba(20,20,20,0.2) calc(var(--tb, 60px) - 29px), rgba(20,20,20,0.5) calc(var(--tb, 60px) - 15px), rgba(20,20,20,0.8) calc(var(--tb, 60px) - 1px), rgba(20,20,20,0.94) calc(var(--tb, 60px) + 9.5px), rgba(20,20,20,1) calc(var(--tb, 60px) + 20px)), linear-gradient(var(--c), var(--c)); }
+  .bar .home { flex-direction: row-reverse;
+    background-image: linear-gradient(270deg, var(--c) var(--ls, 60px), rgba(20,20,20,0) calc(var(--ls, 60px) + 40px)),
+      linear-gradient(rgba(20,20,20,0) calc(50% - 21px), rgba(20,20,20,0.6) calc(50% - 18px), #141414 calc(50% - 15px), #141414 calc(50% + 15px), rgba(20,20,20,0.6) calc(50% + 18px), rgba(20,20,20,0) calc(50% + 21px)),
+      radial-gradient(60px 31px at calc(100% - calc(var(--fe, 240px) + 10px)) 50%, #141414 80%, rgba(20,20,20,0)),
+      linear-gradient(270deg, rgba(20,20,20,0) var(--fe, 240px), rgba(20,20,20,0.5) calc(var(--fe, 240px) + 7px), #141414 calc(var(--fe, 240px) + 14px)),
+      linear-gradient(var(--c), var(--c)); }
   /* Home side is a mirror image: logo on the right, flipped, and its left/right nudges are mirrored too */
   .bar .home .logo { left: auto; right: 0; padding: 0 4px 0 0; justify-content: flex-end; }
   .bar .home .logo img { transform-origin: right center;
@@ -349,6 +357,16 @@
       $('board').style.setProperty('--spl', ((a.left - br.left) / k - 3) + 'px');
       $('board').style.setProperty('--spw', ((h.right - a.left) / k) + 'px');
     }
+    // Where the team-color fade starts (logo's inner edge) and ends (FOULS), measured from each row's outer edge
+    document.querySelectorAll('.row').forEach(r => {
+      const rr = r.getBoundingClientRect(), k = rr.width / r.offsetWidth || 1, mir = bar && r.classList.contains('home');
+      const ir = r.querySelector('.logo img').getBoundingClientRect(), fr = r.querySelector('.info').getBoundingClientRect();
+      const ls = ir.width ? (mir ? rr.right - ir.left : ir.right - rr.left) / k - 4 : NAME_LEFT - 16;
+      const fe = (mir ? rr.right - fr.right : fr.left - rr.left) / k - 6;
+      // A zoomed logo can reach past its box; keep the full-height color from running onto FOULS
+      r.style.setProperty('--ls', Math.max(0, Math.min(ls, fe - 40)) + 'px');
+      r.style.setProperty('--fe', fe + 'px');
+    });
     fitSponsor();
   }
 

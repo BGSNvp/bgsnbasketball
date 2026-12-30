@@ -362,8 +362,10 @@
       const rr = r.getBoundingClientRect(), k = rr.width / r.offsetWidth || 1, mir = bar && r.classList.contains('home');
       const ir = r.querySelector('.logo img').getBoundingClientRect(), fr = r.querySelector('.info').getBoundingClientRect();
       const ls = ir.width ? (mir ? rr.right - ir.left : ir.right - rr.left) / k - 4 : NAME_LEFT - 16;
-      r.style.setProperty('--ls', Math.max(0, ls) + 'px');
-      r.style.setProperty('--fe', ((mir ? rr.right - fr.right : fr.left - rr.left) / k - 6) + 'px');
+      const fe = (mir ? rr.right - fr.right : fr.left - rr.left) / k - 6;
+      // A zoomed logo can reach past its box; keep the full-height color from running onto FOULS
+      r.style.setProperty('--ls', Math.max(0, Math.min(ls, fe - 40)) + 'px');
+      r.style.setProperty('--fe', fe + 'px');
     });
     fitSponsor();
   }
